@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎸 Mestre do Campo Harmônico — 12 Modos Interativos</title>
+    <style>
+        :root {
+            --bg-main: #090b16;
+            --bg-panel: rgba(18, 22, 41, 0.82);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --tonica: #10b981;
+            --subdominante: #f59e0b;
+            --dominante: #ef4444;
+
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.25);
+            --accent-gradient: linear-gradient(135deg, #38bdf8, #0284c7);
+        }
+
+        /* Aura dinâmica por modo */
+        .app-shell[data-theme="estudo"]       { --accent: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.25);  --accent-gradient: linear-gradient(135deg, #38bdf8, #0284c7); }
+        .app-shell[data-theme="montagem"]     { --accent: #8b5cf6; --accent-glow: rgba(139, 92, 246, 0.25);  --accent-gradient: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .app-shell[data-theme="circulo"]      { --accent: #06b6d4; --accent-glow: rgba(6, 182, 212, 0.25);   --accent-gradient: linear-gradient(135deg, #06b6d4, #0891b2); }
+        .app-shell[data-theme="validos"]      { --accent: #10b981; --accent-glow: rgba(16, 185, 129, 0.25);  --accent-gradient: linear-gradient(135deg, #10b981, #059669); }
+        .app-shell[data-theme="detetive"]     { --accent: #f59e0b; --accent-glow: rgba(245, 158, 11, 0.25);  --accent-gradient: linear-gradient(135deg, #f59e0b, #d97706); }
+        .app-shell[data-theme="relativos"]    { --accent: #ec4899; --accent-glow: rgba(236, 72, 153, 0.25);  --accent-gradient: linear-gradient(135deg, #ec4899, #db2777); }
+        .app-shell[data-theme="alquimia"]     { --accent: #a855f7; --accent-glow: rgba(168, 85, 247, 0.25);  --accent-gradient: linear-gradient(135deg, #a855f7, #7e22ce); }
+        .app-shell[data-theme="transpositor"] { --accent: #6366f1; --accent-glow: rgba(99, 102, 241, 0.25);  --accent-gradient: linear-gradient(135deg, #6366f1, #4f46e5); }
+        .app-shell[data-theme="cadencias"]    { --accent: #f97316; --accent-glow: rgba(249, 115, 22, 0.25);  --accent-gradient: linear-gradient(135deg, #f97316, #ea580c); }
+        .app-shell[data-theme="quadradinho"]  { --accent: #eab308; --accent-glow: rgba(234, 179, 8, 0.25);   --accent-gradient: linear-gradient(135deg, #eab308, #ca8a04); }
+        .app-shell[data-theme="semaforo"]     { --accent: #ef4444; --accent-glow: rgba(239, 68, 68, 0.25);   --accent-gradient: linear-gradient(135deg, #ef4444, #dc2626); }
+        .app-shell[data-theme="chuva"]        { --accent: #14b8a6; --accent-glow: rgba(20, 184, 166, 0.25);  --accent-gradient: linear-gradient(135deg, #14b8a6, #0d9488); }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, #0d1021 0%, #070912 100%);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px 14px;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1140px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: all 0.35s ease;
+        }
+
+        /* ================= TOPBAR ================= */
+        .topbar {
+            background: var(--bg-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 14px 18px;
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .topbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 42px; height: 42px;
+            border-radius: 14px;
+            background: var(--accent-gradient);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 6px 20px var(--accent-glow);
+            transition: all 0.35s ease;
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: 18.5px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-text .subtitle {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            background: rgba(14, 165, 233, 0.12);
+            border: 1px solid rgba(14, 165, 233, 0.28);
+            color: #7dd3fc;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .pill-btn:hover { background: rgba(14, 165, 233, 0.22); color: #fff; transform: translateY(-1px); }
+
+        .review-errors-btn {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.32);
+            color: #fbbf24;
+        }
+        .review-errors-btn:hover { background: rgba(245, 158, 11, 0.22); color: #fff; }
+        .review-errors-btn.active {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.38);
+        }
+        .review-errors-btn.empty { opacity: 0.55; }
+
+        .backup-btn {
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: #c4b5fd;
+        }
+        .backup-btn:hover { background: rgba(139, 92, 246, 0.24); color: #fff; }
+
+        .active-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            font-size: 12px;
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+        .active-badge span { color: #fff; font-weight: 800; }
+
+        .topbar-subrow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .mastery-summary-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-size: 11px;
+        }
+        .m-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            font-weight: 600;
+            font-size: 11px;
+        }
+        .m-pill strong { color: #fff; font-weight: 800; }
+        .m-pill.critical  { border-color: rgba(239, 68, 68, 0.3);  color: #fca5a5; }
+        .m-pill.reinforce { border-color: rgba(245, 158, 11, 0.3); color: #fcd34d; }
+        .m-pill.mastered  { border-color: rgba(16, 185, 129, 0.3); color: #6ee7b7; }
+        .m-pill.star      { border-color: rgba(168, 85, 247, 0.35);color: #d8b4fe; }
+
+        .daily-goal-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--border-subtle);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .daily-goal-wrap strong { color: #fff; font-weight: 800; }
+        .daily-goal-target-btn {
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fbbf24;
+            font-weight: 800;
+            font-size: 11.5px;
+            padding: 1px 7px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .daily-goal-target-btn:hover { background: rgba(245, 158, 11, 0.32); color: #fff; }
+        .daily-goal-bar {
+            width: 80px; height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .daily-goal-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #10b981);
+            border-radius: 999px;
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .daily-goal-wrap.completed {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+        }
+        .daily-goal-wrap.completed .daily-goal-fill { background: #10b981; }
+
+        /* ================= GAVETA RECOLHÍVEL DE TONS ================= */
+        .tones-drawer {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+            animation: fadeSlide 0.25s ease;
+        }
+        .tones-drawer.open { display: block; }
+
+        .drawer-quick-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .quick-chip {
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.15s ease;
+        }
+        .quick-chip:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
+
+        .keys-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .key-toggle-btn {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: all 0.15s ease;
+        }
+        .key-toggle-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+        .key-toggle-btn.active {
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(14, 165, 233, 0.3);
+        }
+
+        /* ================= WORKSPACE ================= */
+        .workspace {
+            display: grid;
+            grid-template-columns: 235px 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+
+        .sidebar-nav {
+            background: var(--bg-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+            max-height: 78vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--text-muted);
+            padding: 4px 10px 6px 10px;
+        }
+
+        .menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid transparent;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+            color: var(--text-secondary);
+            text-align: left;
+        }
+        .menu-btn .m-icon {
+            width: 28px; height: 28px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .menu-btn .m-info { display: flex; flex-direction: column; line-height: 1.15; }
+        .menu-btn .m-desc { font-size: 10px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+        .menu-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; transform: translateX(3px); }
+        .menu-btn.active {
+            background: rgba(255, 255, 255, 0.09);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+        .menu-btn.active .m-desc { color: rgba(255, 255, 255, 0.78); }
+        .menu-btn.active .m-icon { background: var(--accent); color: #090b16; box-shadow: 0 0 14px var(--accent-glow); }
+
+        /* ================= PALCO ================= */
+        .stage-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-subtle);
+            border-top: 3px solid var(--accent);
+            border-radius: 28px;
+            padding: 24px 22px;
+            min-height: 520px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 25px 50px -15px rgba(0, 0, 0, 0.75), 0 0 60px -25px var(--accent-glow);
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Badges de Função */
+        .legend-badges {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid transparent;
+        }
+        .badge.tonica { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+        .badge.subdominante { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+        .badge.dominante { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+        .game-screen { display: none; animation: fadeSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1); width: 100%; }
+        .game-screen.active { display: flex; flex-direction: column; align-items: center; }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        .hud-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-subtle);
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .hud-pill span { font-weight: 800; color: #fff; font-size: 14px; }
+
+        .cmd-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 14px;
+            text-align: center;
+            letter-spacing: -0.3px;
+        }
+
+        .game-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 20px;
+            font-size: 13.5px;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #fff;
+            background: var(--accent-gradient);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+        }
+        .game-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
+        .game-btn:active:not(:disabled) { transform: scale(0.96); }
+        .game-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .game-btn.ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; }
+        .game-btn.ghost:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+        .game-btn.green  { background: linear-gradient(135deg, #10b981, #059669); }
+        .game-btn.purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .game-btn.blue   { background: linear-gradient(135deg, #3b82f6, #0ea5e9); }
+        .game-btn.orange { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+
+        .filter-select {
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            border: 1px solid var(--border-strong);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+        .filter-select option { background: #121629; color: #fff; }
+
+        .result-banner {
+            font-size: 15.5px;
+            font-weight: 700;
+            margin-top: 14px;
+            min-height: 26px;
+            text-align: center;
+        }
+
+        /* ================= 1. ESTUDO LIVRE ================= */
+        .chords-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 18px;
+        }
+        .chord-card {
+            background: rgba(9, 11, 22, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-bottom: 4px solid transparent;
+            border-radius: 16px;
+            padding: 14px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .chord-card:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.08); border-color: var(--border-strong); }
+        .chord-card:active { transform: scale(0.95); }
+        .chord-card.tonica { border-bottom-color: var(--tonica); }
+        .chord-card.subdominante { border-bottom-color: var(--subdominante); }
+        .chord-card.dominante { border-bottom-color: var(--dominante); }
+
+        .degree { font-size: 11px; color: var(--text-secondary); font-weight: 700; margin-bottom: 4px; }
+        .chord-name { font-size: 22px; font-weight: 800; color: #fff; }
+        .func-label { font-size: 10.5px; margin-top: 5px; opacity: 0.85; font-weight: 600; }
+
+        .sequencer-box {
+            width: 100%;
+            background: rgba(9, 11, 22, 0.55);
+            border: 1px solid var(--border-subtle);
+            padding: 16px;
+            border-radius: 20px;
+            text-align: center;
+        }
+        .sequence-slots {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            min-height: 48px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .seq-item {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-subtle);
+            border-bottom: 4px solid var(--accent);
+            padding: 8px 15px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .seq-item:hover { transform: scale(1.05); }
+
+        /* ================= 2. MONTAGEM ================= */
+        .drop-zones {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 18px;
+        }
+        .drop-slot {
+            background: rgba(9, 11, 22, 0.55);
+            border: 2px dashed rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .drop-slot:hover, .drop-slot.drag-over { border-color: var(--accent); background: rgba(255, 255, 255, 0.06); }
+        .drop-slot.filled { border-style: solid; background: rgba(255, 255, 255, 0.05); }
+
+        .draggable-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            min-height: 60px;
+            padding: 14px;
+            background: rgba(9, 11, 22, 0.45);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            width: 100%;
+        }
+        .drag-chord {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+            padding: 11px 20px;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: grab;
+            transition: all 0.15s ease;
+        }
+        .drag-chord:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-2px); }
+        .drag-chord.selected {
+            background: var(--accent-gradient);
+            border-color: #fff;
+            transform: scale(1.06);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* ================= 3. CÍRCULO DAS QUINTAS ================= */
+        .circle-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 6px auto;
+        }
+        svg { width: 100%; height: 100%; overflow: visible; }
+        .wedge {
+            cursor: pointer;
+            transition: fill 0.18s, opacity 0.18s;
+            stroke: #090b16;
+            stroke-width: 2.5;
+        }
+        .wedge:hover { opacity: 0.85; }
+        .wedge-text {
+            fill: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            pointer-events: none;
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+
+        /* ================= 4. OS 3 DO TOM ================= */
+        .intruder-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            width: 100%;
+            max-width: 480px;
+            margin: 10px 0;
+        }
+        .intruder-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 24px;
+            font-weight: 800;
+            padding: 22px 14px;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .intruder-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .intruder-btn.found-valid {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: #10b981;
+            color: #6ee7b7;
+            cursor: default;
+        }
+        .intruder-btn.wrong-intruder {
+            background: rgba(239, 68, 68, 0.22);
+            border-color: #ef4444;
+            color: #fca5a5;
+            animation: shake 0.35s ease;
+        }
+
+        /* ================= 5. DETETIVE ================= */
+        .clues-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 10px 0 16px 0;
+            flex-wrap: wrap;
+        }
+        .clue-card {
+            background: rgba(9, 11, 22, 0.65);
+            border: 2px solid var(--accent);
+            padding: 16px 24px;
+            border-radius: 18px;
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.15s;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        .clue-card:hover { transform: translateY(-3px); }
+        .detective-choices {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        /* ================= 6. RELATIVOS ================= */
+        .relatives-board {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            width: 100%;
+            max-width: 520px;
+            margin: 8px 0;
+        }
+        .rel-col { display: flex; flex-direction: column; gap: 10px; }
+        .rel-col-title { text-align: center; font-size: 11px; color: var(--text-secondary); font-weight: 800; letter-spacing: 0.8px; }
+        .rel-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 20px;
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .rel-item:hover:not(.matched) { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.25); }
+        .rel-item.selected { border-color: var(--accent); background: rgba(236, 72, 153, 0.18); transform: scale(1.03); }
+        .rel-item.matched { border-color: #10b981; background: rgba(16, 185, 129, 0.15); color: #6ee7b7; cursor: default; }
+
+        /* ================= 7. ALQUIMIA ================= */
+        .alchemy-stage {
+            background: rgba(9, 11, 22, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 20px 36px;
+            text-align: center;
+            margin-bottom: 18px;
+            min-width: 260px;
+        }
+        .alchemy-target-chord { font-size: 44px; font-weight: 800; color: #fff; margin-top: 4px; }
+        .vector-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 600px;
+        }
+        .vector-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 18px 10px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .vector-btn:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.1); }
+        .vector-btn.v-tonica:hover { border-color: var(--tonica); }
+        .vector-btn.v-sub:hover { border-color: var(--subdominante); }
+        .vector-btn.v-dom:hover { border-color: var(--dominante); }
+        .vector-symbol { font-size: 32px; font-weight: 900; line-height: 1; }
+        .vector-title { font-size: 14.5px; font-weight: 800; }
+
+        /* ================= 8. TRANSPOSITOR ================= */
+        .transposer-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 650px;
+            margin-bottom: 14px;
+        }
+        .trans-row {
+            background: rgba(9, 11, 22, 0.55);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 12px;
+            text-align: center;
+        }
+        .trans-row-label { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 700; }
+        .trans-slots { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .trans-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 9px 16px;
+            min-width: 76px;
+            text-align: center;
+        }
+        .trans-card.target-slot { border-style: dashed; border-color: var(--accent); }
+        .trans-card.target-slot.filled { border-style: solid; border-color: #10b981; background: rgba(16, 185, 129, 0.15); }
+        .trans-pool { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+        /* ================= 9 & 10. CADÊNCIA 2-5-1 & QUADRADINHO ================= */
+        .cadence-slots {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 10px 0 16px 0;
+            flex-wrap: wrap;
+        }
+        .cadence-card {
+            background: rgba(9, 11, 22, 0.65);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 16px 20px;
+            min-width: 102px;
+            text-align: center;
+        }
+        .cadence-card.missing {
+            border: 2px dashed var(--accent);
+            background: rgba(56, 189, 248, 0.1);
+        }
+        .cadence-choices {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* ================= 11. SEMÁFORO DE TENSÃO ================= */
+        .traffic-arena {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            max-width: 600px;
+        }
+        .traffic-lights {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+        }
+        .traffic-slot {
+            background: rgba(9, 11, 22, 0.6);
+            border: 2px dashed rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            padding: 14px 8px;
+            text-align: center;
+            min-height: 94px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .traffic-slot.t-green { border-color: var(--tonica); }
+        .traffic-slot.t-yellow { border-color: var(--subdominante); }
+        .traffic-slot.t-red { border-color: var(--dominante); }
+        .traffic-slot.filled { border-style: solid; background: rgba(255, 255, 255, 0.05); }
+        .traffic-pool { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+        /* ================= 12. CHUVA DE ACORDES ================= */
+        .rain-arena {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            height: 260px;
+            background: rgba(9, 11, 22, 0.7);
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 14px;
+        }
+        .falling-chord {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-gradient);
+            color: #fff;
+            font-size: 24px;
+            font-weight: 900;
+            padding: 10px 26px;
+            border-radius: 999px;
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+        .danger-line {
+            position: absolute;
+            bottom: 12px;
+            width: 100%;
+            height: 3px;
+            background: var(--dominante);
+            opacity: 0.75;
+        }
+        .degree-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .deg-btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .deg-btn:hover { background: var(--accent); color: #090b16; transform: translateY(-2px); }
+
+        /* ================= MODAIS ================= */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 15, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeSlide 0.2s ease;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 480px;
+            background: #121629;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-top: 3px solid #f59e0b;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            color: var(--text-primary);
+            position: relative;
+        }
+        .modal-card h2 { font-size: 19px; font-weight: 800; margin-bottom: 6px; color: #fff; }
+        .modal-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px; }
+        .modal-close {
+            position: absolute; top: 16px; right: 16px;
+            width: 30px; height: 30px; border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary); font-size: 15px; cursor: pointer;
+        }
+        .modal-close:hover { color: #fff; background: rgba(255, 255, 255, 0.14); }
+        .code-textarea {
+            width: 100%; height: 84px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px; padding: 10px 12px;
+            color: #e2e8f0; font-family: 'Courier New', monospace; font-size: 11.5px;
+            resize: none; margin-bottom: 10px;
+        }
+        .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .modal-msg { font-size: 12.5px; font-weight: 700; min-height: 20px; color: #4ade80; margin-top: 4px; }
+        .modal-msg.error { color: #f87171; }
+
+        .report-stats-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0;
+        }
+        .report-stat-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px; padding: 10px 8px; text-align: center;
+        }
+        .report-stat-box .r-num { font-size: 20px; font-weight: 800; color: #fff; }
+        .report-stat-box .r-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+        .app-footer {
+            text-align: center; font-size: 12px; color: var(--text-muted);
+            padding: 4px 0;
+        }
+        .app-footer strong { color: var(--text-secondary); }
+
+        /* ================= RESPONSIVIDADE MOBILE & TABLET ================= */
+        @media (max-width: 880px) {
+            .workspace { grid-template-columns: 1fr; }
+            .sidebar-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 8px;
+                border-radius: 20px;
+                gap: 6px;
+                max-height: none;
+            }
+            .sidebar-title { display: none; }
+            .menu-btn { width: auto; flex: 0 0 auto; padding: 8px 12px; border-radius: 12px; }
+            .menu-btn .m-desc { display: none; }
+            .menu-btn:hover { transform: translateY(-2px); }
+            .stage-panel { min-height: auto; padding: 20px 14px; border-radius: 24px; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            .topbar { padding: 12px 14px; border-radius: 20px; }
+            .brand-logo { width: 36px; height: 36px; font-size: 18px; }
+            .brand-text h1 { font-size: 16px; }
+            .cmd-title { font-size: 17px; }
+            .chords-grid, .drop-zones { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+            .chord-card { padding: 10px 4px; }
+            .chord-name { font-size: 18px; }
+            .vector-buttons { grid-template-columns: 1fr; }
+            .traffic-lights { grid-template-columns: 1fr; }
+            .detective-choices { grid-template-columns: 1fr; }
+            .circle-container { width: 280px; height: 280px; }
+            .alchemy-target-chord { font-size: 36px; }
+            .intruder-btn { font-size: 20px; padding: 16px 10px; }
+            .cadence-card { min-width: 74px; padding: 12px 10px; }
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell" data-theme="estudo">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-row">
+            <div class="brand">
+                <div class="brand-logo" id="brandLogo">🎸</div>
+                <div class="brand-text">
+                    <h1>Mestre do Campo Harmônico</h1>
+                    <p class="subtitle">12 modos • Graus 1–7 • Áudio em tempo real</p>
+                </div>
+            </div>
+
+            <div class="controls-bar">
+                <button type="button" class="pill-btn" onclick="toggleTonesDrawer()">
+                    🎵 <span id="tonesSummaryText">Sem Bemóis (7)</span> <span id="drawerArrow">▾</span>
+                </button>
+
+                <button type="button" class="pill-btn review-errors-btn" id="reviewErrorsBtn" onclick="toggleReviewErrors()">
+                    ⚠️ Revisar Erros (<span id="errorCountDisplay">0</span>)
+                </button>
+
+                <button type="button" class="pill-btn backup-btn" onclick="openProgressModal()">
+                    💾 Progresso
+                </button>
+
+                <div class="active-badge">
+                    🎯 <span id="countDisplay">7</span> tons
+                </div>
+            </div>
+        </div>
+
+        <div class="topbar-subrow">
+            <div class="mastery-summary-bar">
+                <span class="m-pill critical">🔴 Crítico: <strong id="cntCritical">0</strong></span>
+                <span class="m-pill reinforce">🟡 Reforço: <strong id="cntReinforce">0</strong></span>
+                <span class="m-pill mastered">🟢 Dominado: <strong id="cntMastered">0</strong></span>
+                <span class="m-pill star">⭐ Mestre: <strong id="cntStar">0</strong></span>
+            </div>
+
+            <div class="daily-goal-wrap" id="dailyGoalWrap">
+                <span>🔥 Meta de hoje: <strong id="dailyGoalCount">0</strong> / <button type="button" class="daily-goal-target-btn" id="dailyGoalTargetBtn" onclick="cycleDailyGoalTarget()" title="Alterar meta">20</button></span>
+                <div class="daily-goal-bar"><div class="daily-goal-fill" id="dailyGoalFill"></div></div>
+            </div>
+        </div>
+
+        <!-- GAVETA RECOLHÍVEL DE TONS -->
+        <div class="tones-drawer" id="tonesDrawer">
+            <div class="drawer-quick-row">
+                <button type="button" class="quick-chip" onclick="selectKeyGroup('no-flats')">✨ Sem Bemóis (7)</button>
+                <button type="button" class="quick-chip" onclick="selectKeyGroup('naturals')">🎹 Naturais C–B (7)</button>
+                <button type="button" class="quick-chip" onclick="selectKeyGroup('all')">🌐 Todos os Tons (12)</button>
+            </div>
+            <div class="keys-grid" id="keysGrid"></div>
+        </div>
+    </header>
+
+    <!-- WORKSPACE: SIDEBAR + PALCO -->
+    <main class="workspace">
+
+        <nav class="sidebar-nav" aria-label="Modos de Treino">
+            <div class="sidebar-title">12 Modos Interativos</div>
+
+            <button class="menu-btn active" data-game="estudo" data-icon="🎹">
+                <span class="m-icon">🎹</span>
+                <span class="m-info">1. Estudo<span class="m-desc">Explore e monte progressões</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="montagem" data-icon="🧩">
+                <span class="m-icon">🧩</span>
+                <span class="m-info">2. Montagem<span class="m-desc">Ordene os graus 1 a 7</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="circulo" data-icon="🎡">
+                <span class="m-icon">🎡</span>
+                <span class="m-info">3. Círculo<span class="m-desc">Quintas e relativos visuais</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="validos" data-icon="🎯">
+                <span class="m-icon">🎯</span>
+                <span class="m-info">4. Os 3 do Tom<span class="m-desc">Filtre o acorde intruso</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="detetive" data-icon="🕵️">
+                <span class="m-icon">🕵️</span>
+                <span class="m-info">5. Detetive<span class="m-desc">Descubra o tom por 4 acordes</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="relativos" data-icon="🔗">
+                <span class="m-icon">🔗</span>
+                <span class="m-info">6. Relativos<span class="m-desc">Ligue Grau 1 ↔ Grau 6</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="alquimia" data-icon="⚗️">
+                <span class="m-icon">⚗️</span>
+                <span class="m-info">7. Alquimia<span class="m-desc">Tônica, Subdom. ou Dom.</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="transpositor" data-icon="⚡">
+                <span class="m-icon">⚡</span>
+                <span class="m-info">8. Transpositor<span class="m-desc">Traduza sequências de tom</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="cadencias" data-icon="🎼">
+                <span class="m-icon">🎼</span>
+                <span class="m-info">9. Cadência 2-5-1<span class="m-desc">Complete a resolução</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="quadradinho" data-icon="🥁">
+                <span class="m-icon">🥁</span>
+                <span class="m-info">10. Quadradinho<span class="m-desc">Ciclo 1 - 6⁷ - 2 - 5⁷</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="semaforo" data-icon="🚦">
+                <span class="m-icon">🚦</span>
+                <span class="m-info">11. Semáforo<span class="m-desc">Repouso ➔ Ponte ➔ Tensão</span></span>
+            </button>
+
+            <button class="menu-btn" data-game="chuva" data-icon="🌧️">
+                <span class="m-icon">🌧️</span>
+                <span class="m-info">12. Chuva<span class="m-desc">Reflexo rápido (teclas 1–7)</span></span>
+            </button>
+        </nav>
+
+        <section class="stage-panel">
+            <!-- Legenda Compacta -->
+            <div class="legend-badges">
+                <span class="badge tonica">— Tônica (1, 3, 6)</span>
+                <span class="badge subdominante">↗ Subdom. (2, 4)</span>
+                <span class="badge dominante">⬆ Dominante (5, 7)</span>
+            </div>
+
+            <!-- 1. ESTUDO LIVRE -->
+            <div class="game-screen active" id="game-estudo">
+                <div style="margin-bottom: 12px;">
+                    <select id="key-select" class="filter-select" onchange="renderStudyMode()"></select>
+                </div>
+                <div class="cmd-title">Toque e monte:</div>
+                <div id="study-grid" class="chords-grid"></div>
+
+                <div class="sequencer-box">
+                    <div id="sequence-slots" class="sequence-slots"></div>
+                    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                        <button type="button" class="game-btn" onclick="playSequence()">▶ Tocar</button>
+                        <button type="button" class="game-btn ghost" onclick="clearSequence()">Limpar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. MONTAGEM -->
+            <div class="game-screen" id="game-montagem">
+                <div class="hud-pill">
+                    <span>Tom: <strong id="drag-key-title" style="color:var(--accent);">C</strong></span>
+                    <button type="button" class="game-btn" style="padding:5px 12px; font-size:12px;" onclick="initDragGame()">🔄 Novo Tom</button>
+                </div>
+                <div class="cmd-title">Ordene os graus (1–7):</div>
+                <div id="drop-zones" class="drop-zones"></div>
+                <div id="draggable-pool" class="draggable-pool"></div>
+                <div id="drag-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 3. CÍRCULO DAS QUINTAS -->
+            <div class="game-screen" id="game-circulo">
+                <div class="hud-pill">
+                    <button type="button" id="circle-mode-btn" class="game-btn" style="padding:6px 14px; font-size:12px;" onclick="toggleCircleChallenge()">⚡ Modo Desafio</button>
+                    <span id="circle-score" style="display:none;">Pontos: 0</span>
+                </div>
+                <div id="circle-instruction" class="cmd-title">Toque no anel externo:</div>
+                <div class="circle-container">
+                    <svg id="circle-svg" viewBox="-170 -170 340 340"></svg>
+                </div>
+                <div id="circle-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 4. OS 3 DO TOM -->
+            <div class="game-screen" id="game-validos">
+                <div class="hud-pill">
+                    🏆 Pontos: <span id="validos-score">0</span> &nbsp;•&nbsp; Acertos: <span id="validos-count">0 / 3</span>
+                </div>
+                <div class="cmd-title" id="validos-prompt">Escolha os 3 de Sol Maior (G):</div>
+                <div id="validos-options" class="intruder-options"></div>
+                <div id="validos-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 5. DETETIVE DE TOM -->
+            <div class="game-screen" id="game-detetive">
+                <div class="hud-pill">
+                    🏆 Pontos: <span id="detetive-score">0</span> &nbsp;•&nbsp; ⚡ Streak: <span id="detetive-streak">0</span>
+                    <button type="button" class="game-btn" style="padding:4px 11px; font-size:12px;" onclick="playDetectiveClues()">🔊 Ouvir</button>
+                </div>
+                <div class="cmd-title">Qual o tom?</div>
+                <div id="detetive-clues" class="clues-row"></div>
+                <div id="detetive-choices" class="detective-choices"></div>
+                <div id="detetive-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 6. CONEXÃO DE RELATIVOS -->
+            <div class="game-screen" id="game-relativos">
+                <div class="hud-pill">
+                    🏆 Pontos: <span id="relativos-score">0</span>
+                    <button type="button" class="game-btn" style="padding:4px 11px; font-size:12px;" onclick="initRelativesGame()">🔄 Novos Pares</button>
+                </div>
+                <div class="cmd-title">Ligue Maior (1) ↔ Menor (6):</div>
+                <div class="relatives-board">
+                    <div class="rel-col">
+                        <div class="rel-col-title">MAIOR (1)</div>
+                        <div id="rel-majors" class="rel-col"></div>
+                    </div>
+                    <div class="rel-col">
+                        <div class="rel-col-title">MENOR (6)</div>
+                        <div id="rel-minors" class="rel-col"></div>
+                    </div>
+                </div>
+                <div id="relativos-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 7. ALQUIMIA DE FUNÇÕES -->
+            <div class="game-screen" id="game-alquimia">
+                <div class="hud-pill">
+                    🏆 Pontos: <span id="alquimia-score">0</span> &nbsp;•&nbsp; ⚡ Streak: <span id="alquimia-streak">0</span>
+                </div>
+                <div class="alchemy-stage">
+                    <div style="color: var(--text-secondary); font-size: 13px; font-weight:700;">Tom: <strong id="alquimia-key" style="color: var(--accent);">Dó Maior (C)</strong></div>
+                    <div class="alchemy-target-chord" id="alquimia-chord">G</div>
+                </div>
+
+                <div class="vector-buttons">
+                    <button type="button" class="vector-btn v-tonica" onclick="checkAlchemyAnswer('tonica')">
+                        <span class="vector-symbol" style="color: var(--tonica);">—</span>
+                        <span class="vector-title" style="color: var(--tonica);">Tônica (1, 3, 6)</span>
+                    </button>
+                    <button type="button" class="vector-btn v-sub" onclick="checkAlchemyAnswer('subdominante')">
+                        <span class="vector-symbol" style="color: var(--subdominante);">↗</span>
+                        <span class="vector-title" style="color: var(--subdominante);">Subdom. (2, 4)</span>
+                    </button>
+                    <button type="button" class="vector-btn v-dom" onclick="checkAlchemyAnswer('dominante')">
+                        <span class="vector-symbol" style="color: var(--dominante);">⬆</span>
+                        <span class="vector-title" style="color: var(--dominante);">Dominante (5, 7)</span>
+                    </button>
+                </div>
+                <div id="alquimia-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 8. TRANSPOSITOR -->
+            <div class="game-screen" id="game-transpositor">
+                <div class="hud-pill">
+                    🏆 Pontos: <span id="trans-score">0</span> &nbsp;•&nbsp; ⚡ Streak: <span id="trans-streak">0</span>
+                    <button type="button" class="game-btn" style="padding:4px 11px; font-size:12px;" onclick="nextTransposerRound()">🔄 Novo</button>
+                </div>
+                <div class="cmd-title">Traduza na ordem:</div>
+
+                <div class="transposer-box">
+                    <div class="trans-row">
+                        <div class="trans-row-label" id="trans-from-label">De: Dó Maior (C)</div>
+                        <div class="trans-slots" id="trans-source-slots"></div>
+                    </div>
+                    <div class="trans-row">
+                        <div class="trans-row-label" id="trans-to-label" style="color: var(--accent);">Para: Sol Maior (G)</div>
+                        <div class="trans-slots" id="trans-target-slots"></div>
+                    </div>
+                </div>
+
+                <div class="trans-pool" id="trans-pool"></div>
+                <div id="trans-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 9. CADÊNCIA 2 - 5 - 1 -->
+            <div class="game-screen" id="game-cadencias">
+                <div class="hud-pill">
+                    🏆 Pontos: <span id="cadence-score">0</span> &nbsp;•&nbsp; ⚡ Streak: <span id="cadence-streak">0</span>
+                    <button type="button" class="game-btn" style="padding:4px 11px; font-size:12px;" onclick="playCurrentCadence()">🔊 Ouvir</button>
+                </div>
+                <div class="cmd-title" id="cadence-key-title">2 - 5 - 1 em Dó Maior (C):</div>
+
+                <div class="cadence-slots" id="cadence-slots"></div>
+                <div class="cadence-choices" id="cadence-choices"></div>
+                <div id="cadence-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 10. QUADRADINHO (1 - 6⁷ - 2 - 5⁷) -->
+            <div class="game-screen" id="game-quadradinho">
+                <div class="hud-pill">
+                    🏆 Pontos: <span id="quad-score">0</span> &nbsp;•&nbsp; ⚡ Streak: <span id="quad-streak">0</span>
+                    <button type="button" class="game-btn" style="padding:4px 11px; font-size:12px;" onclick="playCurrentQuadradinho()">🔊 Ouvir</button>
+                </div>
+                <div class="cmd-title" id="quad-key-title">Quadradinho (1 - 6⁷ - 2 - 5⁷) em Dó Maior (C):</div>
+
+                <div class="cadence-slots" id="quad-slots"></div>
+                <div class="cadence-choices" id="quad-choices"></div>
+                <div id="quad-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 11. SEMÁFORO DE TENSÃO -->
+            <div class="game-screen" id="game-semaforo">
+                <div class="hud-pill">
+                    🏆 Pontos: <span id="traffic-score">0</span> &nbsp;•&nbsp; ⚡ Streak: <span id="traffic-streak">0</span>
+                    <button type="button" class="game-btn" style="padding:4px 11px; font-size:12px;" onclick="nextTrafficRound()">🔄 Novo</button>
+                </div>
+                <div class="cmd-title" id="traffic-key-title">Repouso ➔ Ponte ➔ Tensão (C):</div>
+
+                <div class="traffic-arena">
+                    <div class="traffic-lights" id="traffic-slots"></div>
+                    <div class="traffic-pool" id="traffic-pool"></div>
+                </div>
+                <div id="traffic-feedback" class="result-banner"></div>
+            </div>
+
+            <!-- 12. CHUVA DE ACORDES -->
+            <div class="game-screen" id="game-chuva">
+                <div class="hud-pill">
+                    Tom: <span id="rain-key">C</span> &nbsp;•&nbsp; 🏆 <span id="rain-score">0</span> &nbsp;•&nbsp; ❤️ <span id="rain-lives">3</span>
+                    <button type="button" id="rain-start-btn" class="game-btn" style="padding:4px 12px; font-size:12px;" onclick="startRainGame()">▶ Iniciar</button>
+                </div>
+                <div class="cmd-title">Aperte o grau (1–7):</div>
+                <div class="rain-arena" id="rain-arena">
+                    <div class="danger-line"></div>
+                </div>
+                <div class="degree-buttons" id="rain-buttons"></div>
+                <div id="rain-feedback" class="result-banner"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- MODAL: SALVAR / RESTAURAR / RESETAR PROGRESSO -->
+    <div class="modal-backdrop" id="progressModal" onclick="if(event.target===this) closeProgressModal()">
+        <div class="modal-card">
+            <button type="button" class="modal-close" onclick="closeProgressModal()">✕</button>
+            <h2>💾 Progresso e Backup</h2>
+            <p>Seus níveis por tonalidade (🔴🟡🟢⭐) ficam salvos automaticamente neste navegador. Copie o código ou baixe o arquivo para transferir para outro aparelho.</p>
+            <textarea class="code-textarea" id="progressCodeBox" placeholder="Cole aqui um código de progresso para restaurar..."></textarea>
+            <div class="modal-actions">
+                <button type="button" class="game-btn purple" onclick="copyProgressCode()">📋 Copiar Código</button>
+                <button type="button" class="game-btn blue" onclick="downloadProgressFile()">⬇️ Baixar Arquivo</button>
+                <button type="button" class="game-btn green" onclick="importProgressCode()">📥 Restaurar Código</button>
+                <label class="game-btn ghost" style="cursor:pointer;">
+                    📂 Carregar Arquivo
+                    <input type="file" accept=".json,.txt" style="display:none;" onchange="importProgressFile(this)">
+                </label>
+            </div>
+            <div style="border-top:1px solid rgba(255,255,255,0.08);margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="font-size:11.5px;color:var(--text-muted);">Zerar estatísticas e meta diária:</span>
+                <button type="button" class="game-btn ghost" id="resetProgressBtn" onclick="resetAllProgressData()" style="padding:7px 13px;font-size:12px;border-color:rgba(239,68,68,0.4);color:#fca5a5;">
+                    🗑️ Resetar Dados
+                </button>
+            </div>
+            <div class="modal-msg" id="progressModalMsg"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: META DIÁRIA CONCLUÍDA -->
+    <div class="modal-backdrop" id="sessionReportModal" onclick="if(event.target===this) closeSessionReportModal()">
+        <div class="modal-card">
+            <button type="button" class="modal-close" onclick="closeSessionReportModal()">✕</button>
+            <h2>🎉 Meta Diária Concluída!</h2>
+            <p>Você atingiu sua meta de acertos hoje. Confira seu painel de domínio:</p>
+            <div class="report-stats-grid">
+                <div class="report-stat-box">
+                    <div class="r-num" id="repTodayCount">20</div>
+                    <div class="r-lbl">Acertos hoje</div>
+                </div>
+                <div class="report-stat-box">
+                    <div class="r-num" id="repMasteredTotal" style="color:#34d399;">0</div>
+                    <div class="r-lbl">🟢/⭐ Consolidados</div>
+                </div>
+                <div class="report-stat-box">
+                    <div class="r-num" id="repCriticalTotal" style="color:#f87171;">0</div>
+                    <div class="r-lbl">🔴/🟡 Para reforçar</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
+                <button type="button" class="game-btn orange" onclick="closeSessionReportModal(); if(getErrorKeys().length>0 && !reviewErrorsMode) toggleReviewErrors();">⚠️ Revisar Erros</button>
+                <button type="button" class="game-btn green" onclick="closeSessionReportModal()">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        Mestre do Campo Harmônico • Prática Visual & Auditiva
+    </footer>
+</div>
+
+<script>
+    // ============================================================
+    // 💾 STORAGE SEGURO
+    // ============================================================
+    function safeStorageGet(k) {
+        try { if (window.localStorage) { const v = localStorage.getItem(k); if (v !== null) return v; } } catch (e) {}
+        try { if (window.sessionStorage) { const v = sessionStorage.getItem(k); if (v !== null) return v; } } catch (e) {}
+        return null;
+    }
+    function safeStorageSet(k, v) {
+        try { if (window.localStorage) { localStorage.setItem(k, v); return true; } } catch (e) {}
+        try { if (window.sessionStorage) { sessionStorage.setItem(k, v); return true; } } catch (e) {}
+        return false;
+    }
+
+    // ============================================================
+    // 🎵 BANCO DE DADOS HARMONIA (12 TONS + DOMINANTES SECUNDÁRIAS)
+    // ============================================================
+    const KEYS_DATA = [
+        { name: "C",  label: "Dó Maior (C)",   hasFlat: false, isNatural: true,  chords: ["C", "Dm", "Em", "F", "G", "Am", "B°"],       roots: [0, 2, 4, 5, 7, 9, 11], vi7: "A7",  v7: "G7"  },
+        { name: "G",  label: "Sol Maior (G)",  hasFlat: false, isNatural: true,  chords: ["G", "Am", "Bm", "C", "D", "Em", "F#°"],      roots: [7, 9, 11, 0, 2, 4, 6],  vi7: "E7",  v7: "D7"  },
+        { name: "D",  label: "Ré Maior (D)",   hasFlat: false, isNatural: true,  chords: ["D", "Em", "F#m", "G", "A", "Bm", "C#°"],     roots: [2, 4, 6, 7, 9, 11, 1],  vi7: "B7",  v7: "A7"  },
+        { name: "A",  label: "Lá Maior (A)",   hasFlat: false, isNatural: true,  chords: ["A", "Bm", "C#m", "D", "E", "F#m", "G#°"],    roots: [9, 11, 1, 2, 4, 6, 8],  vi7: "F#7", v7: "E7"  },
+        { name: "E",  label: "Mi Maior (E)",   hasFlat: false, isNatural: true,  chords: ["E", "F#m", "G#m", "A", "B", "C#m", "D#°"],   roots: [4, 6, 8, 9, 11, 1, 3],  vi7: "C#7", v7: "B7"  },
+        { name: "B",  label: "Si Maior (B)",   hasFlat: false, isNatural: true,  chords: ["B", "C#m", "D#m", "E", "F#", "G#m", "A#°"],  roots: [11, 1, 3, 4, 6, 8, 10], vi7: "G#7", v7: "F#7" },
+        { name: "F#", label: "Fá# Maior (F#)", hasFlat: false, isNatural: false, chords: ["F#", "G#m", "A#m", "B", "C#", "D#m", "E#°"], roots: [6, 8, 10, 11, 1, 3, 5], vi7: "D#7", v7: "C#7" },
+        { name: "F",  label: "Fá Maior (F)",   hasFlat: true,  isNatural: true,  chords: ["F", "Gm", "Am", "Bb", "C", "Dm", "E°"],      roots: [5, 7, 9, 10, 0, 2, 4],  vi7: "D7",  v7: "C7"  },
+        { name: "Bb", label: "Sib Maior (Bb)", hasFlat: true,  isNatural: false, chords: ["Bb", "Cm", "Dm", "Eb", "F", "Gm", "A°"],     roots: [10, 0, 2, 3, 5, 7, 9],  vi7: "G7",  v7: "F7"  },
+        { name: "Eb", label: "Mib Maior (Eb)", hasFlat: true,  isNatural: false, chords: ["Eb", "Fm", "Gm", "Ab", "Bb", "Cm", "D°"],    roots: [3, 5, 7, 8, 10, 0, 2],  vi7: "C7",  v7: "Bb7" },
+        { name: "Ab", label: "Láb Maior (Ab)", hasFlat: true,  isNatural: false, chords: ["Ab", "Bbm", "Cm", "Db", "Eb", "Fm", "G°"],   roots: [8, 10, 0, 1, 3, 5, 7],  vi7: "F7",  v7: "Eb7" },
+        { name: "Db", label: "Réb Maior (Db)", hasFlat: true,  isNatural: false, chords: ["Db", "Ebm", "Fm", "Gb", "Ab", "Bbm", "C°"],  roots: [1, 3, 5, 6, 8, 10, 0],  vi7: "Bb7", v7: "Ab7" }
+    ];
+
+    const DEGREES = ["1", "2", "3", "4", "5", "6", "7"];
+    const DEGREE_LABELS = ["Grau 1", "Grau 2", "Grau 3", "Grau 4", "Grau 5", "Grau 6", "Grau 7"];
+    const FUNCTIONS = ["tonica", "subdominante", "tonica", "subdominante", "dominante", "tonica", "dominante"];
+    const FUNCTION_LABELS = ["— Tônica", "↗ Subdom.", "— Tônica", "↗ Subdom.", "⬆ Dominante", "— Tônica", "⬆ Dominante"];
+    const CHORD_TYPES = ["maj", "min", "min", "maj", "maj", "min", "dim"];
+
+    let enabledKeyNames = new Set(KEYS_DATA.filter(k => !k.hasFlat).map(k => k.name));
+    let reviewErrorsMode = false;
+    let lastPickedKeyName = null;
+
+    // ============================================================
+    // 🧠 SISTEMA DE DOMÍNIO (🔴🟡🟢⭐) + META DIÁRIA
+    // ============================================================
+    const GOAL_OPTIONS = [10, 20, 30, 50];
+    let dailyGoalTarget = 20;
+    let keyProgress = {}; // { "C": { level: 'critical'|'reinforce'|'mastered'|'star', streak: 0 } }
+
+    function loadKeyProgress() {
+        const raw = safeStorageGet('harmoniaProgressV1');
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') { keyProgress = parsed; return; }
+            } catch (e) {}
+        }
+        keyProgress = {};
+    }
+
+    function saveKeyProgress() {
+        safeStorageSet('harmoniaProgressV1', JSON.stringify(keyProgress));
+    }
+
+    function getKeyLevel(keyName) {
+        if (!keyName || !keyProgress[keyName]) return 'new';
+        return keyProgress[keyName].level || 'new';
+    }
+
+    function getKeyWeight(keyObj) {
+        const lvl = getKeyLevel(keyObj.name);
+        if (lvl === 'critical') return 4;
+        if (lvl === 'reinforce') return 2;
+        if (lvl === 'new') return 1.5;
+        if (lvl === 'mastered') return 1;
+        if (lvl === 'star') return 0.5;
+        return 1;
+    }
+
+    function getTodayDateStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadDailyGoalTarget() {
+        const saved = parseInt(safeStorageGet('harmoniaGoalTarget') || '20');
+        dailyGoalTarget = GOAL_OPTIONS.includes(saved) ? saved : 20;
+    }
+
+    function cycleDailyGoalTarget() {
+        const idx = GOAL_OPTIONS.indexOf(dailyGoalTarget);
+        dailyGoalTarget = GOAL_OPTIONS[(idx + 1) % GOAL_OPTIONS.length];
+        safeStorageSet('harmoniaGoalTarget', String(dailyGoalTarget));
+        updateDailyGoalUI();
+    }
+
+    function loadDailyGoal() {
+        const today = getTodayDateStr();
+        const raw = safeStorageGet('harmoniaDailyGoal');
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.date === today && typeof parsed.count === 'number') {
+                    return parsed;
+                }
+            } catch (e) {}
+        }
+        const fresh = { date: today, count: 0, reportShown: false };
+        safeStorageSet('harmoniaDailyGoal', JSON.stringify(fresh));
+        return fresh;
+    }
+
+    function saveDailyGoal(data) {
+        safeStorageSet('harmoniaDailyGoal', JSON.stringify(data));
+    }
+
+    function incrementDailySuccess() {
+        const data = loadDailyGoal();
+        const prev = data.count;
+        data.count += 1;
+        const justReached = (prev < dailyGoalTarget && data.count >= dailyGoalTarget && !data.reportShown);
+        if (justReached) data.reportShown = true;
+        saveDailyGoal(data);
+        updateDailyGoalUI();
+        if (justReached) setTimeout(() => openSessionReportModal(), 450);
+    }
+
+    function updateDailyGoalUI() {
+        const data = loadDailyGoal();
+        const pct = Math.min((data.count / dailyGoalTarget) * 100, 100);
+        document.getElementById('dailyGoalCount').textContent = data.count;
+        document.getElementById('dailyGoalTargetBtn').textContent = dailyGoalTarget;
+        document.getElementById('dailyGoalFill').style.width = pct + '%';
+        document.getElementById('dailyGoalWrap').classList.toggle('completed', data.count >= dailyGoalTarget);
+    }
+
+    function getErrorKeys() {
+        return KEYS_DATA.filter(k => {
+            const lvl = getKeyLevel(k.name);
+            return lvl === 'critical' || lvl === 'reinforce';
+        });
+    }
+
+    function updateMasteryAndErrorUI() {
+        let cCrit = 0, cReinf = 0, cMast = 0, cStar = 0;
+        KEYS_DATA.forEach(k => {
+            const lvl = getKeyLevel(k.name);
+            if (lvl === 'critical') cCrit++;
+            else if (lvl === 'reinforce') cReinf++;
+            else if (lvl === 'mastered') cMast++;
+            else if (lvl === 'star') cStar++;
+        });
+        document.getElementById('cntCritical').textContent = cCrit;
+        document.getElementById('cntReinforce').textContent = cReinf;
+        document.getElementById('cntMastered').textContent = cMast;
+        document.getElementById('cntStar').textContent = cStar;
+
+        const errTotal = cCrit + cReinf;
+        document.getElementById('errorCountDisplay').textContent = errTotal;
+        const btnEl = document.getElementById('reviewErrorsBtn');
+        btnEl.classList.toggle('active', reviewErrorsMode);
+        btnEl.classList.toggle('empty', errTotal === 0 && !reviewErrorsMode);
+    }
+
+    function recordKeyResult(keyObj, hadError) {
+        if (!keyObj) return;
+        const kName = keyObj.name;
+        const prev = keyProgress[kName] || { level: 'new', streak: 0 };
+
+        if (hadError) {
+            keyProgress[kName] = { level: 'critical', streak: 0 };
+        } else {
+            if (prev.level === 'critical') {
+                keyProgress[kName] = { level: 'reinforce', streak: 1 };
+            } else if (prev.level === 'reinforce') {
+                keyProgress[kName] = { level: 'mastered', streak: 2 };
+            } else if (prev.level === 'new') {
+                keyProgress[kName] = { level: 'mastered', streak: 1 };
+            } else {
+                const nextStreak = (prev.streak || 2) + 1;
+                keyProgress[kName] = {
+                    level: nextStreak >= 3 ? 'star' : 'mastered',
+                    streak: nextStreak
+                };
+            }
+            incrementDailySuccess();
+        }
+
+        saveKeyProgress();
+        updateMasteryAndErrorUI();
+
+        if (reviewErrorsMode && !hadError) {
+            const remaining = getErrorKeys();
+            if (remaining.length === 0) {
+                reviewErrorsMode = false;
+                onActiveKeysChanged();
+            }
+        }
+    }
+
+    function toggleReviewErrors() {
+        const errs = getErrorKeys();
+        if (!reviewErrorsMode && errs.length === 0) return;
+        reviewErrorsMode = !reviewErrorsMode;
+        updateMasteryAndErrorUI();
+        onActiveKeysChanged();
+    }
+
+    function getActiveKeys() {
+        if (reviewErrorsMode) {
+            const errs = getErrorKeys();
+            if (errs.length > 0) return errs;
+            reviewErrorsMode = false;
+            updateMasteryAndErrorUI();
+        }
+        const active = KEYS_DATA.filter(k => enabledKeyNames.has(k.name));
+        return active.length > 0 ? active : [KEYS_DATA[0]];
+    }
+
+    function pickWeightedKey() {
+        const poolAll = getActiveKeys();
+        let pool = poolAll;
+        if (poolAll.length > 1 && lastPickedKeyName) {
+            const filtered = poolAll.filter(k => k.name !== lastPickedKeyName);
+            if (filtered.length > 0) pool = filtered;
+        }
+        let totalW = 0;
+        pool.forEach(k => totalW += getKeyWeight(k));
+        let r = Math.random() * totalW;
+        for (let i = 0; i < pool.length; i++) {
+            r -= getKeyWeight(pool[i]);
+            if (r <= 0) {
+                lastPickedKeyName = pool[i].name;
+                return pool[i];
+            }
+        }
+        const chosen = pool[pool.length - 1];
+        lastPickedKeyName = chosen.name;
+        return chosen;
+    }
+
+    // ============================================================
+    // 🎛️ GAVETA DE TONS ATIVOS
+    // ============================================================
+    function toggleTonesDrawer() {
+        const drawer = document.getElementById('tonesDrawer');
+        const arrow = document.getElementById('drawerArrow');
+        const isOpen = drawer.classList.toggle('open');
+        arrow.textContent = isOpen ? '▴' : '▾';
+    }
+
+    function initKeyFilterPanel() {
+        const container = document.getElementById('keysGrid');
+        container.innerHTML = '';
+        KEYS_DATA.forEach(k => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'key-toggle-btn' + (enabledKeyNames.has(k.name) ? ' active' : '');
+            btn.dataset.key = k.name;
+            btn.textContent = k.name;
+            btn.onclick = () => {
+                reviewErrorsMode = false;
+                if (enabledKeyNames.has(k.name)) {
+                    if (enabledKeyNames.size <= 1) return;
+                    enabledKeyNames.delete(k.name);
+                } else {
+                    enabledKeyNames.add(k.name);
+                }
+                safeStorageSet('harmoniaEnabledKeys', JSON.stringify([...enabledKeyNames]));
+                updateTonesUI();
+                onActiveKeysChanged();
+            };
+            container.appendChild(btn);
+        });
+        updateTonesUI();
+    }
+
+    function selectKeyGroup(group) {
+        reviewErrorsMode = false;
+        enabledKeyNames.clear();
+        KEYS_DATA.forEach(k => {
+            if (group === 'all') enabledKeyNames.add(k.name);
+            if (group === 'no-flats' && !k.hasFlat) enabledKeyNames.add(k.name);
+            if (group === 'naturals' && k.isNatural) enabledKeyNames.add(k.name);
+        });
+        safeStorageSet('harmoniaEnabledKeys', JSON.stringify([...enabledKeyNames]));
+        updateTonesUI();
+        onActiveKeysChanged();
+    }
+
+    function updateTonesUI() {
+        document.querySelectorAll('.key-toggle-btn').forEach(btn => {
+            btn.classList.toggle('active', enabledKeyNames.has(btn.dataset.key));
+        });
+        const count = enabledKeyNames.size;
+        document.getElementById('countDisplay').textContent = count;
+        const summary = document.getElementById('tonesSummaryText');
+        if (count === 12) summary.textContent = 'Todos (12)';
+        else if (count === 7 && !enabledKeyNames.has('Bb')) summary.textContent = 'Sem Bemóis (7)';
+        else summary.textContent = `${count} tons ativos`;
+    }
+
+    function onActiveKeysChanged() {
+        populateStudySelect();
+        const activeTab = document.querySelector('.game-screen.active').id;
+        if (activeTab === 'game-montagem') initDragGame();
+        if (activeTab === 'game-circulo') renderCircle();
+        if (activeTab === 'game-validos') nextValidosRound();
+        if (activeTab === 'game-detetive') nextDetectiveRound();
+        if (activeTab === 'game-relativos') initRelativesGame();
+        if (activeTab === 'game-alquimia') nextAlchemyRound();
+        if (activeTab === 'game-transpositor') nextTransposerRound();
+        if (activeTab === 'game-cadencias') nextCadenceRound();
+        if (activeTab === 'game-quadradinho') nextQuadradinhoRound();
+        if (activeTab === 'game-semaforo') nextTrafficRound();
+    }
+
+    // ============================================================
+    // 🔊 SINTETIZADOR DE ÁUDIO (WEB AUDIO API)
+    // ============================================================
+    let audioCtx = null;
+
+    function playChordSound(rootSemitone, type, duration = 0.6) {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const baseFreq = 261.63 * Math.pow(2, rootSemitone / 12);
+            let intervals = [0, 4, 7];
+            if (type === "min") intervals = [0, 3, 7];
+            if (type === "dim") intervals = [0, 3, 6];
+            if (type === "dom7") intervals = [0, 4, 7, 10];
+
+            const now = audioCtx.currentTime;
+            intervals.forEach((interval, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = idx === 0 ? "triangle" : "sine";
+                osc.frequency.value = baseFreq * Math.pow(2, interval / 12);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.13, now + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.05);
+            });
+        } catch (e) {}
+    }
+
+    function playTone(freq, duration = 0.18, type = "sine") {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+    }
+
+    // ============================================================
+    // 🧭 MENU LATERAL E ATALHOS DE TECLADO (1 A 7)
+    // ============================================================
+    document.querySelectorAll('.menu-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            stopRainGame();
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const g = this.dataset.game;
+            document.getElementById('appShell').setAttribute('data-theme', g);
+            document.getElementById('brandLogo').textContent = this.dataset.icon || '🎸';
+
+            document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('game-' + g).classList.add('active');
+
+            if (g === 'montagem') initDragGame();
+            if (g === 'circulo') renderCircle();
+            if (g === 'validos') nextValidosRound();
+            if (g === 'detetive') nextDetectiveRound();
+            if (g === 'relativos') initRelativesGame();
+            if (g === 'alquimia') nextAlchemyRound();
+            if (g === 'transpositor') nextTransposerRound();
+            if (g === 'cadencias') nextCadenceRound();
+            if (g === 'quadradinho') nextQuadradinhoRound();
+            if (g === 'semaforo') nextTrafficRound();
+            if (g === 'chuva') prepareRainGame();
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) {
+            const idx = parseInt(e.key) - 1;
+            const activeTab = document.querySelector('.game-screen.active').id;
+            if (activeTab === 'game-chuva') {
+                handleRainGuess(idx);
+            } else if (activeTab === 'game-estudo') {
+                const keyName = document.getElementById('key-select').value;
+                const keyObj = KEYS_DATA.find(k => k.name === keyName) || getActiveKeys()[0];
+                playChordSound(keyObj.roots[idx], CHORD_TYPES[idx]);
+                addToSequence(keyObj.chords[idx], keyObj.roots[idx], CHORD_TYPES[idx], FUNCTIONS[idx]);
+            }
+        }
+    });
+
+    // ============================================================
+    // 1. MODO 1: ESTUDO LIVRE
+    // ============================================================
+    let userSequence = [];
+
+    function populateStudySelect() {
+        const select = document.getElementById('key-select');
+        const prevVal = select.value;
+        select.innerHTML = '';
+        const activeKeys = getActiveKeys();
+        activeKeys.forEach(k => {
+            const opt = document.createElement('option');
+            opt.value = k.name;
+            opt.textContent = k.label;
+            select.appendChild(opt);
+        });
+        if (activeKeys.some(k => k.name === prevVal)) select.value = prevVal;
+        renderStudyMode();
+    }
+
+    function renderStudyMode() {
+        const keyName = document.getElementById('key-select').value;
+        const keyObj = KEYS_DATA.find(k => k.name === keyName) || getActiveKeys()[0];
+        const grid = document.getElementById('study-grid');
+        grid.innerHTML = '';
+
+        keyObj.chords.forEach((chord, i) => {
+            const card = document.createElement('div');
+            card.className = `chord-card ${FUNCTIONS[i]}`;
+            card.innerHTML = `
+                <span class="degree">${DEGREE_LABELS[i]}</span>
+                <span class="chord-name">${chord}</span>
+                <span class="func-label">${FUNCTION_LABELS[i]}</span>
+            `;
+            card.onclick = () => {
+                playChordSound(keyObj.roots[i], CHORD_TYPES[i]);
+                addToSequence(chord, keyObj.roots[i], CHORD_TYPES[i], FUNCTIONS[i]);
+            };
+            grid.appendChild(card);
+        });
+    }
+
+    function addToSequence(chord, root, type, func) {
+        if (userSequence.length >= 8) userSequence.shift();
+        userSequence.push({ chord, root, type, func });
+        renderSequence();
+    }
+
+    function renderSequence() {
+        const container = document.getElementById('sequence-slots');
+        container.innerHTML = '';
+        userSequence.forEach((item, idx) => {
+            const el = document.createElement('div');
+            el.className = 'seq-item';
+            el.style.borderBottomColor = `var(--${item.func})`;
+            el.textContent = item.chord;
+            el.onclick = () => { userSequence.splice(idx, 1); renderSequence(); };
+            container.appendChild(el);
+        });
+    }
+
+    function clearSequence() { userSequence = []; renderSequence(); }
+
+    function playSequence() {
+        userSequence.forEach((item, idx) => {
+            setTimeout(() => playChordSound(item.root, item.type, 0.6), idx * 600);
+        });
+    }
+
+    // ============================================================
+    // 2. MODO 2: MONTAGEM
+    // ============================================================
+    let currentDragKey = null, selectedChordIdx = null, placedCount = 0, dragHadError = false;
+
+    function initDragGame() {
+        currentDragKey = pickWeightedKey();
+        document.getElementById('drag-key-title').textContent = currentDragKey.label;
+        document.getElementById('drag-feedback').textContent = '';
+        selectedChordIdx = null;
+        placedCount = 0;
+        dragHadError = false;
+
+        const dropZones = document.getElementById('drop-zones');
+        dropZones.innerHTML = '';
+
+        DEGREE_LABELS.forEach((degLabel, i) => {
+            const slot = document.createElement('div');
+            slot.className = 'drop-slot';
+            slot.innerHTML = `<span class="degree">${degLabel}</span><span style="font-size:10px; color:#64748b;">${FUNCTION_LABELS[i]}</span>`;
+
+            slot.ondragover = (e) => { e.preventDefault(); slot.classList.add('drag-over'); };
+            slot.ondragleave = () => slot.classList.remove('drag-over');
+            slot.ondrop = (e) => {
+                e.preventDefault();
+                slot.classList.remove('drag-over');
+                attemptPlaceChord(parseInt(e.dataTransfer.getData('text/plain')), i, slot);
+            };
+            slot.onclick = () => { if (selectedChordIdx !== null) attemptPlaceChord(selectedChordIdx, i, slot); };
+            dropZones.appendChild(slot);
+        });
+
+        const indices = [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5);
+        const pool = document.getElementById('draggable-pool');
+        pool.innerHTML = '';
+
+        indices.forEach(idx => {
+            const btn = document.createElement('div');
+            btn.className = 'drag-chord';
+            btn.id = `drag-item-${idx}`;
+            btn.textContent = currentDragKey.chords[idx];
+            btn.draggable = true;
+            btn.ondragstart = (e) => e.dataTransfer.setData('text/plain', idx);
+            btn.onclick = () => {
+                document.querySelectorAll('.drag-chord').forEach(el => el.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedChordIdx = idx;
+                playChordSound(currentDragKey.roots[idx], CHORD_TYPES[idx], 0.4);
+            };
+            pool.appendChild(btn);
+        });
+    }
+
+    function attemptPlaceChord(chordIdx, targetDegIdx, slotEl) {
+        if (slotEl.classList.contains('filled')) return;
+        const feedback = document.getElementById('drag-feedback');
+
+        if (chordIdx === targetDegIdx) {
+            slotEl.classList.add('filled');
+            slotEl.style.borderColor = `var(--${FUNCTIONS[targetDegIdx]})`;
+            slotEl.innerHTML = `
+                <span class="degree">${DEGREE_LABELS[targetDegIdx]}</span>
+                <strong style="font-size:20px; color:#fff;">${currentDragKey.chords[chordIdx]}</strong>
+            `;
+            const itemEl = document.getElementById(`drag-item-${chordIdx}`);
+            if (itemEl) itemEl.remove();
+            selectedChordIdx = null;
+            placedCount++;
+            playChordSound(currentDragKey.roots[chordIdx], CHORD_TYPES[chordIdx]);
+            feedback.style.color = "#4ade80";
+            if (placedCount === 7) {
+                recordKeyResult(currentDragKey, dragHadError);
+                feedback.textContent = `🎉 Completo: ${currentDragKey.label}!`;
+            } else {
+                feedback.textContent = "Correto!";
+            }
+        } else {
+            dragHadError = true;
+            playTone(150, 0.22, "sawtooth");
+            feedback.style.color = "#f87171";
+            feedback.textContent = `${currentDragKey.chords[chordIdx]} ≠ ${DEGREE_LABELS[targetDegIdx]}`;
+        }
+    }
+
+    // ============================================================
+    // 3. MODO 3: CÍRCULO DAS QUINTAS
+    // ============================================================
+    const CIRCLE_ORDER = ["C", "G", "D", "A", "E", "B", "F#", "Db", "Ab", "Eb", "Bb", "F"];
+    const RELATIVE_MINORS = ["Am", "Em", "Bm", "F#m", "C#m", "G#m", "D#m", "Bbm", "Fm", "Cm", "Gm", "Dm"];
+    let activeCircleRoot = "C", circleChallengeMode = false, circleTargetDegree = null, circleScore = 0;
+
+    function renderCircle() {
+        const active = getActiveKeys();
+        if (!active.some(k => k.name === activeCircleRoot)) activeCircleRoot = active[0].name;
+
+        const svg = document.getElementById('circle-svg');
+        svg.innerHTML = '';
+        const total = 12;
+        const angleStep = (2 * Math.PI) / total;
+        const keyObj = KEYS_DATA.find(k => k.name === activeCircleRoot);
+
+        for (let i = 0; i < total; i++) {
+            const startAngle = i * angleStep - Math.PI / 2 - angleStep / 2;
+            const endAngle = startAngle + angleStep;
+
+            const majNote = CIRCLE_ORDER[i];
+            const isEnabled = enabledKeyNames.has(majNote);
+            const majDegreeIdx = keyObj.chords.indexOf(majNote);
+            let majFill = isEnabled ? "#1e293b" : "#111827";
+
+            if (!circleChallengeMode && majDegreeIdx !== -1) majFill = `var(--${FUNCTIONS[majDegreeIdx]})`;
+            else if (circleChallengeMode && majNote === activeCircleRoot) majFill = "#06b6d4";
+
+            createWedge(svg, 95, 155, startAngle, endAngle, majFill, majNote, isEnabled ? 1 : 0.35, () => handleCircleClick(majNote));
+
+            const minNote = RELATIVE_MINORS[i];
+            const minDegreeIdx = keyObj.chords.indexOf(minNote);
+            let minFill = "#0f172a";
+            if (!circleChallengeMode && minDegreeIdx !== -1) minFill = `var(--${FUNCTIONS[minDegreeIdx]})`;
+
+            createWedge(svg, 45, 95, startAngle, endAngle, minFill, minNote, 1, () => handleCircleClick(minNote));
+        }
+
+        const centerCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        centerCircle.setAttribute("cx", 0); centerCircle.setAttribute("cy", 0);
+        centerCircle.setAttribute("r", 42); centerCircle.setAttribute("fill", "#1e293b");
+        svg.appendChild(centerCircle);
+
+        const centerText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        centerText.setAttribute("x", 0); centerText.setAttribute("y", 0);
+        centerText.setAttribute("class", "wedge-text");
+        centerText.textContent = `Tom: ${activeCircleRoot}`;
+        svg.appendChild(centerText);
+    }
+
+    function createWedge(svg, rIn, rOut, a1, a2, fill, label, opacity, onClick) {
+        const x1 = rOut * Math.cos(a1), y1 = rOut * Math.sin(a1);
+        const x2 = rOut * Math.cos(a2), y2 = rOut * Math.sin(a2);
+        const x3 = rIn * Math.cos(a2),  y3 = rIn * Math.sin(a2);
+        const x4 = rIn * Math.cos(a1),  y4 = rIn * Math.sin(a1);
+
+        const pathData = `M ${x1} ${y1} A ${rOut} ${rOut} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${rIn} ${rIn} 0 0 0 ${x4} ${y4} Z`;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", pathData); path.setAttribute("fill", fill);
+        path.setAttribute("opacity", opacity); path.setAttribute("class", "wedge");
+        path.onclick = onClick;
+        svg.appendChild(path);
+
+        const midAngle = (a1 + a2) / 2;
+        const rMid = (rIn + rOut) / 2;
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", rMid * Math.cos(midAngle));
+        text.setAttribute("y", rMid * Math.sin(midAngle));
+        text.setAttribute("class", "wedge-text");
+        text.textContent = label;
+        svg.appendChild(text);
+    }
+
+    function toggleCircleChallenge() {
+        circleChallengeMode = !circleChallengeMode;
+        const btn = document.getElementById('circle-mode-btn');
+        const scoreEl = document.getElementById('circle-score');
+        document.getElementById('circle-feedback').textContent = '';
+
+        if (circleChallengeMode) {
+            btn.textContent = "👁️ Modo Visual";
+            scoreEl.style.display = "inline";
+            circleScore = 0;
+            scoreEl.textContent = "Pontos: 0";
+            nextCircleQuestion();
+        } else {
+            btn.textContent = "⚡ Modo Desafio";
+            scoreEl.style.display = "none";
+            document.getElementById('circle-instruction').textContent = "Toque no anel externo:";
+            renderCircle();
+        }
+    }
+
+    function nextCircleQuestion() {
+        const keyObj = pickWeightedKey();
+        activeCircleRoot = keyObj.name;
+        circleTargetDegree = Math.floor(Math.random() * 6);
+        document.getElementById('circle-instruction').innerHTML = `Tom ${activeCircleRoot} ➔ Clique no <strong style="color:var(--accent);">${DEGREE_LABELS[circleTargetDegree]}</strong>:`;
+        renderCircle();
+    }
+
+    function handleCircleClick(chordName) {
+        if (!circleChallengeMode) {
+            if (CIRCLE_ORDER.includes(chordName)) {
+                activeCircleRoot = chordName;
+                const keyObj = KEYS_DATA.find(k => k.name === activeCircleRoot);
+                playChordSound(keyObj.roots[0], "maj", 0.45);
+                renderCircle();
+            }
+            return;
+        }
+
+        const keyObj = KEYS_DATA.find(k => k.name === activeCircleRoot);
+        const expectedChord = keyObj.chords[circleTargetDegree];
+        const feedback = document.getElementById('circle-feedback');
+
+        if (chordName === expectedChord) {
+            circleScore += 10;
+            document.getElementById('circle-score').textContent = `Pontos: ${circleScore}`;
+            playChordSound(keyObj.roots[circleTargetDegree], CHORD_TYPES[circleTargetDegree], 0.45);
+            recordKeyResult(keyObj, false);
+            feedback.style.color = "#4ade80";
+            feedback.textContent = `✅ Correto: ${expectedChord}`;
+            setTimeout(nextCircleQuestion, 750);
+        } else {
+            recordKeyResult(keyObj, true);
+            playTone(150, 0.2, "sawtooth");
+            feedback.style.color = "#f87171";
+            feedback.textContent = `❌ Incorreto (${chordName})`;
+        }
+    }
+
+    // ============================================================
+    // 4. MODO 4: OS 3 DO TOM
+    // ============================================================
+    let validosScore = 0, validosFoundInRound = 0, validosRoundLocked = false, validosHadError = false;
+
+    function nextValidosRound() {
+        const keyObj = pickWeightedKey();
+        validosFoundInRound = 0;
+        validosRoundLocked = false;
+        validosHadError = false;
+
+        document.getElementById('validos-prompt').textContent = `Escolha os 3 de ${keyObj.label}:`;
+        document.getElementById('validos-count').textContent = `0 / 3`;
+        document.getElementById('validos-feedback').textContent = '';
+
+        const validIndices = [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).slice(0, 3);
+        const options = validIndices.map(i => ({
+            name: keyObj.chords[i], isValid: true, root: keyObj.roots[i], type: CHORD_TYPES[i]
+        }));
+
+        const allChords = ["C", "Cm", "D", "Dm", "E", "Em", "F", "Fm", "G", "Gm", "A", "Am", "B", "Bm", "F#m", "C#m", "G#m"];
+        const intruders = allChords.filter(c => !keyObj.chords.includes(c));
+        options.push({ name: intruders[Math.floor(Math.random() * intruders.length)], isValid: false });
+        options.sort(() => Math.random() - 0.5);
+
+        const container = document.getElementById('validos-options');
+        container.innerHTML = '';
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'intruder-btn';
+            btn.textContent = opt.name;
+            btn.onclick = () => {
+                if (validosRoundLocked || btn.disabled) return;
+                const feedback = document.getElementById('validos-feedback');
+
+                if (opt.isValid) {
+                    btn.disabled = true;
+                    btn.classList.add('found-valid');
+                    validosFoundInRound++;
+                    validosScore += 5;
+                    document.getElementById('validos-score').textContent = validosScore;
+                    document.getElementById('validos-count').textContent = `${validosFoundInRound} / 3`;
+                    playChordSound(opt.root, opt.type, 0.4);
+
+                    if (validosFoundInRound === 3) {
+                        validosRoundLocked = true;
+                        recordKeyResult(keyObj, validosHadError);
+                        feedback.style.color = "#4ade80";
+                        feedback.textContent = "✅ Perfeito!";
+                        setTimeout(nextValidosRound, 800);
+                    }
+                } else {
+                    validosHadError = true;
+                    btn.classList.add('wrong-intruder');
+                    playTone(150, 0.25, "sawtooth");
+                    feedback.style.color = "#f87171";
+                    feedback.textContent = `❌ ${opt.name} é intruso!`;
+                    setTimeout(() => { btn.classList.remove('wrong-intruder'); feedback.textContent = ''; }, 600);
+                }
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    // ============================================================
+    // 5. MODO 5: DETETIVE DE TONALIDADE
+    // ============================================================
+    let detetiveScore = 0, detetiveStreak = 0, currentDetectiveData = null;
+
+    function nextDetectiveRound() {
+        let targetKey = pickWeightedKey();
+        let selectedIndices = [0, 1, 2, 3, 4, 5, 6];
+
+        for (let attempt = 0; attempt < 30; attempt++) {
+            targetKey = pickWeightedKey();
+            selectedIndices = [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).slice(0, 4);
+            const chosenNames = selectedIndices.map(i => targetKey.chords[i]);
+            const matches = KEYS_DATA.filter(k => chosenNames.every(ch => k.chords.includes(ch)));
+            if (matches.length === 1) break;
+        }
+
+        const clues = selectedIndices.map(i => ({
+            name: targetKey.chords[i], root: targetKey.roots[i], type: CHORD_TYPES[i]
+        }));
+
+        currentDetectiveData = { targetKey, clues };
+        document.getElementById('detetive-feedback').textContent = '';
+
+        const cluesEl = document.getElementById('detetive-clues');
+        cluesEl.innerHTML = '';
+        clues.forEach(c => {
+            const card = document.createElement('div');
+            card.className = 'clue-card';
+            card.textContent = c.name;
+            card.onclick = () => playChordSound(c.root, c.type, 0.45);
+            cluesEl.appendChild(card);
+        });
+
+        const otherKeys = KEYS_DATA.filter(k => k.name !== targetKey.name).sort(() => Math.random() - 0.5).slice(0, 3);
+        const choices = [targetKey, ...otherKeys].sort(() => Math.random() - 0.5);
+
+        const choicesEl = document.getElementById('detetive-choices');
+        choicesEl.innerHTML = '';
+        choices.forEach(k => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'game-btn';
+            btn.textContent = k.label;
+            btn.onclick = () => checkDetectiveAnswer(k);
+            choicesEl.appendChild(btn);
+        });
+    }
+
+    function playDetectiveClues() {
+        if (!currentDetectiveData) return;
+        currentDetectiveData.clues.forEach((c, idx) => {
+            setTimeout(() => playChordSound(c.root, c.type, 0.5), idx * 500);
+        });
+    }
+
+    function checkDetectiveAnswer(chosenKey) {
+        const { targetKey } = currentDetectiveData;
+        const feedback = document.getElementById('detetive-feedback');
+
+        if (chosenKey.name === targetKey.name) {
+            detetiveScore += 15;
+            detetiveStreak++;
+            recordKeyResult(targetKey, false);
+            playTone(523.25, 0.2);
+            feedback.style.color = "#4ade80";
+            feedback.textContent = `✅ Exato: ${targetKey.label}`;
+            setTimeout(nextDetectiveRound, 800);
+        } else {
+            detetiveStreak = 0;
+            recordKeyResult(targetKey, true);
+            playTone(150, 0.25, "sawtooth");
+            feedback.style.color = "#f87171";
+            feedback.textContent = `❌ Não é ${chosenKey.name}`;
+        }
+        document.getElementById('detetive-score').textContent = detetiveScore;
+        document.getElementById('detetive-streak').textContent = detetiveStreak;
+    }
+
+    // ============================================================
+    // 6. MODO 6: CONEXÃO DE RELATIVOS
+    // ============================================================
+    let relativosScore = 0, selectedMajor = null, selectedMinor = null, matchedPairsCount = 0, totalPairsInRound = 0;
+
+    function initRelativesGame() {
+        const active = getActiveKeys();
+        const count = Math.min(4, active.length);
+        const roundKeys = [...active].sort(() => Math.random() - 0.5).slice(0, count);
+
+        selectedMajor = null; selectedMinor = null; matchedPairsCount = 0; totalPairsInRound = count;
+        document.getElementById('relativos-feedback').textContent = '';
+
+        const majorsCol = document.getElementById('rel-majors');
+        const minorsCol = document.getElementById('rel-minors');
+        majorsCol.innerHTML = ''; minorsCol.innerHTML = '';
+
+        [...roundKeys].sort(() => Math.random() - 0.5).forEach(k => {
+            const div = document.createElement('div');
+            div.className = 'rel-item';
+            div.textContent = k.name;
+            div.onclick = () => {
+                if (div.classList.contains('matched')) return;
+                document.querySelectorAll('#rel-majors .rel-item').forEach(el => el.classList.remove('selected'));
+                div.classList.add('selected');
+                selectedMajor = { keyObj: k, el: div };
+                playChordSound(k.roots[0], "maj", 0.4);
+                checkRelativesPair();
+            };
+            majorsCol.appendChild(div);
+        });
+
+        [...roundKeys].sort(() => Math.random() - 0.5).forEach(k => {
+            const div = document.createElement('div');
+            div.className = 'rel-item';
+            div.textContent = k.chords[5];
+            div.onclick = () => {
+                if (div.classList.contains('matched')) return;
+                document.querySelectorAll('#rel-minors .rel-item').forEach(el => el.classList.remove('selected'));
+                div.classList.add('selected');
+                selectedMinor = { keyObj: k, el: div };
+                playChordSound(k.roots[5], "min", 0.4);
+                checkRelativesPair();
+            };
+            minorsCol.appendChild(div);
+        });
+    }
+
+    function checkRelativesPair() {
+        if (!selectedMajor || !selectedMinor) return;
+        const feedback = document.getElementById('relativos-feedback');
+
+        if (selectedMajor.keyObj.name === selectedMinor.keyObj.name) {
+            selectedMajor.el.classList.remove('selected');
+            selectedMinor.el.classList.remove('selected');
+            selectedMajor.el.classList.add('matched');
+            selectedMinor.el.classList.add('matched');
+
+            relativosScore += 10;
+            matchedPairsCount++;
+            recordKeyResult(selectedMajor.keyObj, false);
+            document.getElementById('relativos-score').textContent = relativosScore;
+            feedback.style.color = "#4ade80";
+            feedback.textContent = `✅ ${selectedMajor.keyObj.name} ↔ ${selectedMinor.el.textContent}`;
+
+            selectedMajor = null; selectedMinor = null;
+            if (matchedPairsCount === totalPairsInRound) setTimeout(initRelativesGame, 800);
+        } else {
+            recordKeyResult(selectedMajor.keyObj, true);
+            playTone(150, 0.2, "sawtooth");
+            feedback.style.color = "#f87171";
+            feedback.textContent = `❌ ${selectedMajor.keyObj.name} ≠ ${selectedMinor.el.textContent}`;
+            selectedMajor.el.classList.remove('selected');
+            selectedMinor.el.classList.remove('selected');
+            selectedMajor = null; selectedMinor = null;
+        }
+    }
+
+    // ============================================================
+    // 7. MODO 7: ALQUIMIA DE FUNÇÕES
+    // ============================================================
+    let alquimiaScore = 0, alquimiaStreak = 0, currentAlchemyData = null;
+
+    function nextAlchemyRound() {
+        const keyObj = pickWeightedKey();
+        const degIdx = Math.floor(Math.random() * 7);
+
+        currentAlchemyData = {
+            keyObj, degIdx, chordName: keyObj.chords[degIdx], expectedFunc: FUNCTIONS[degIdx]
+        };
+
+        document.getElementById('alquimia-key').textContent = keyObj.label;
+        document.getElementById('alquimia-chord').textContent = keyObj.chords[degIdx];
+        document.getElementById('alquimia-feedback').textContent = '';
+        playChordSound(keyObj.roots[degIdx], CHORD_TYPES[degIdx], 0.5);
+    }
+
+    function checkAlchemyAnswer(chosenFunc) {
+        if (!currentAlchemyData) return;
+        const { keyObj, degIdx, chordName, expectedFunc } = currentAlchemyData;
+        const feedback = document.getElementById('alquimia-feedback');
+
+        if (chosenFunc === expectedFunc) {
+            alquimiaScore += 10;
+            alquimiaStreak++;
+            recordKeyResult(keyObj, false);
+            playTone(523.25, 0.18);
+            feedback.style.color = "#4ade80";
+            feedback.textContent = `✅ Correto! ${chordName} (${DEGREE_LABELS[degIdx]})`;
+            setTimeout(nextAlchemyRound, 750);
+        } else {
+            alquimiaStreak = 0;
+            recordKeyResult(keyObj, true);
+            playTone(150, 0.22, "sawtooth");
+            feedback.style.color = "#f87171";
+            feedback.textContent = `❌ Era ${FUNCTION_LABELS[degIdx]} (${DEGREE_LABELS[degIdx]})`;
+            setTimeout(nextAlchemyRound, 950);
+        }
+        document.getElementById('alquimia-score').textContent = alquimiaScore;
+        document.getElementById('alquimia-streak').textContent = alquimiaStreak;
+    }
+
+    // ============================================================
+    // 8. MODO 8: TRANSPOSITOR
+    // ============================================================
+    let transScore = 0, transStreak = 0, transData = null, transHadError = false;
+
+    function nextTransposerRound() {
+        const active = getActiveKeys();
+        let fromKey = pickWeightedKey();
+        let toKey = active[Math.floor(Math.random() * active.length)];
+
+        if (active.length > 1) {
+            while (toKey.name === fromKey.name) {
+                toKey = active[Math.floor(Math.random() * active.length)];
+            }
+        }
+
+        const degIndices = [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).slice(0, 4);
+        degIndices[0] = 0;
+
+        transData = { fromKey, toKey, degIndices, currentStep: 0 };
+        transHadError = false;
+
+        document.getElementById('trans-from-label').textContent = `De: ${fromKey.label}`;
+        document.getElementById('trans-to-label').textContent = `Para: ${toKey.label}`;
+        document.getElementById('trans-feedback').textContent = '';
+
+        const srcSlots = document.getElementById('trans-source-slots');
+        srcSlots.innerHTML = '';
+        degIndices.forEach(dIdx => {
+            const card = document.createElement('div');
+            card.className = 'trans-card';
+            card.innerHTML = `<div class="degree">${DEGREE_LABELS[dIdx]}</div><strong style="font-size:18px;">${fromKey.chords[dIdx]}</strong>`;
+            srcSlots.appendChild(card);
+        });
+
+        const tgtSlots = document.getElementById('trans-target-slots');
+        tgtSlots.innerHTML = '';
+        degIndices.forEach((dIdx, pos) => {
+            const card = document.createElement('div');
+            card.className = 'trans-card target-slot';
+            card.id = `trans-target-${pos}`;
+            card.innerHTML = `<div class="degree">${DEGREE_LABELS[dIdx]}</div><strong style="font-size:18px; color: var(--text-muted);">?</strong>`;
+            tgtSlots.appendChild(card);
+        });
+
+        const pool = document.getElementById('trans-pool');
+        pool.innerHTML = '';
+        [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).forEach(idx => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'game-btn';
+            btn.style.fontSize = '16px';
+            btn.textContent = toKey.chords[idx];
+            btn.onclick = () => handleTransposerClick(idx);
+            pool.appendChild(btn);
+        });
+    }
+
+    function handleTransposerClick(chosenDegIdx) {
+        if (!transData || transData.currentStep >= 4) return;
+        const { toKey, degIndices, currentStep } = transData;
+        const expectedDegIdx = degIndices[currentStep];
+        const feedback = document.getElementById('trans-feedback');
+
+        if (chosenDegIdx === expectedDegIdx) {
+            const slot = document.getElementById(`trans-target-${currentStep}`);
+            slot.classList.add('filled');
+            slot.innerHTML = `<div class="degree">${DEGREE_LABELS[expectedDegIdx]}</div><strong style="font-size:18px; color:#6ee7b7;">${toKey.chords[expectedDegIdx]}</strong>`;
+            playChordSound(toKey.roots[expectedDegIdx], CHORD_TYPES[expectedDegIdx], 0.4);
+            transData.currentStep++;
+
+            if (transData.currentStep === 4) {
+                transScore += 15;
+                transStreak++;
+                recordKeyResult(toKey, transHadError);
+                document.getElementById('trans-score').textContent = transScore;
+                document.getElementById('trans-streak').textContent = transStreak;
+                feedback.style.color = "#4ade80";
+                feedback.textContent = "✅ Perfeito!";
+                setTimeout(nextTransposerRound, 800);
+            } else {
+                feedback.textContent = '';
+            }
+        } else {
+            transHadError = true;
+            transStreak = 0;
+            document.getElementById('trans-streak').textContent = transStreak;
+            playTone(150, 0.2, "sawtooth");
+            feedback.style.color = "#f87171";
+            feedback.textContent = `Buscando ${DEGREE_LABELS[expectedDegIdx]}`;
+        }
+    }
+
+    // ============================================================
+    // 9. MODO 9: CADÊNCIA 2 - 5 - 1
+    // ============================================================
+    let cadenceScore = 0, cadenceStreak = 0, currentCadenceData = null;
+
+    function nextCadenceRound() {
+        const keyObj = pickWeightedKey();
+        const cadenceDegrees = [1, 4, 0];
+        const missingPos = Math.floor(Math.random() * 3);
+        const targetDegIdx = cadenceDegrees[missingPos];
+
+        currentCadenceData = { keyObj, cadenceDegrees, missingPos, targetDegIdx };
+
+        document.getElementById('cadence-key-title').textContent = `2 - 5 - 1 em ${keyObj.label}:`;
+        document.getElementById('cadence-feedback').textContent = '';
+
+        const slotsEl = document.getElementById('cadence-slots');
+        slotsEl.innerHTML = '';
+
+        cadenceDegrees.forEach((degIdx, pos) => {
+            const card = document.createElement('div');
+            card.className = pos === missingPos ? 'cadence-card missing' : 'cadence-card';
+            card.innerHTML = `
+                <div class="degree">${DEGREE_LABELS[degIdx]}</div>
+                <div class="chord-name" style="margin: 4px 0;">${pos === missingPos ? '?' : keyObj.chords[degIdx]}</div>
+                <div class="func-label">${FUNCTION_LABELS[degIdx]}</div>
+            `;
+            slotsEl.appendChild(card);
+        });
+
+        const correctChord = keyObj.chords[targetDegIdx];
+        const wrongChords = keyObj.chords.filter((_, i) => i !== targetDegIdx).sort(() => Math.random() - 0.5).slice(0, 3);
+        const choices = [correctChord, ...wrongChords].sort(() => Math.random() - 0.5);
+
+        const choicesEl = document.getElementById('cadence-choices');
+        choicesEl.innerHTML = '';
+
+        choices.forEach(chord => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'game-btn';
+            btn.style.fontSize = '18px';
+            btn.style.padding = '12px 22px';
+            btn.textContent = chord;
+            btn.onclick = () => checkCadenceAnswer(chord);
+            choicesEl.appendChild(btn);
+        });
+
+        playCurrentCadence();
+    }
+
+    function playCurrentCadence() {
+        if (!currentCadenceData) return;
+        const { keyObj, cadenceDegrees } = currentCadenceData;
+        cadenceDegrees.forEach((degIdx, i) => {
+            setTimeout(() => playChordSound(keyObj.roots[degIdx], CHORD_TYPES[degIdx], 0.55), i * 520);
+        });
+    }
+
+    function checkCadenceAnswer(chosenChord) {
+        if (!currentCadenceData) return;
+        const { keyObj, targetDegIdx } = currentCadenceData;
+        const correctChord = keyObj.chords[targetDegIdx];
+        const feedback = document.getElementById('cadence-feedback');
+
+        if (chosenChord === correctChord) {
+            cadenceScore += 15;
+            cadenceStreak++;
+            recordKeyResult(keyObj, false);
+            document.getElementById('cadence-score').textContent = cadenceScore;
+            document.getElementById('cadence-streak').textContent = cadenceStreak;
+            feedback.style.color = "#4ade80";
+            feedback.textContent = `✅ Correto: ${correctChord}`;
+            playCurrentCadence();
+            setTimeout(nextCadenceRound, 1400);
+        } else {
+            cadenceStreak = 0;
+            recordKeyResult(keyObj, true);
+            document.getElementById('cadence-streak').textContent = cadenceStreak;
+            playTone(150, 0.25, "sawtooth");
+            feedback.style.color = "#f87171";
+            feedback.textContent = `❌ ${chosenChord} ≠ ${DEGREE_LABELS[targetDegIdx]}`;
+        }
+    }
+
+    // ============================================================
+    // 10. MODO 10: QUADRADINHO (1 - 6⁷ - 2 - 5⁷)
+    // ============================================================
+    let quadScore = 0, quadStreak = 0, currentQuadData = null;
+
+    function nextQuadradinhoRound() {
+        const keyObj = pickWeightedKey();
+
+        const quadSequence = [
+            { degreeLabel: "Grau 1",  chord: keyObj.chords[0], root: keyObj.roots[0], type: "maj",  funcLabel: "— Tônica" },
+            { degreeLabel: "Grau 6⁷", chord: keyObj.vi7,       root: keyObj.roots[5], type: "dom7", funcLabel: "⬆ Dom. Sec." },
+            { degreeLabel: "Grau 2",  chord: keyObj.chords[1], root: keyObj.roots[1], type: "min",  funcLabel: "↗ Subdom." },
+            { degreeLabel: "Grau 5⁷", chord: keyObj.v7,        root: keyObj.roots[4], type: "dom7", funcLabel: "⬆ Dominante" }
+        ];
+
+        const missingPos = Math.floor(Math.random() * 4);
+        const targetItem = quadSequence[missingPos];
+
+        currentQuadData = { keyObj, quadSequence, missingPos, targetItem };
+
+        document.getElementById('quad-key-title').textContent = `Quadradinho (1 - 6⁷ - 2 - 5⁷) em ${keyObj.label}:`;
+        document.getElementById('quad-feedback').textContent = '';
+
+        const slotsEl = document.getElementById('quad-slots');
+        slotsEl.innerHTML = '';
+
+        quadSequence.forEach((item, pos) => {
+            const card = document.createElement('div');
+            card.className = pos === missingPos ? 'cadence-card missing' : 'cadence-card';
+            card.innerHTML = `
+                <div class="degree">${item.degreeLabel}</div>
+                <div class="chord-name" style="margin: 4px 0;">${pos === missingPos ? '?' : item.chord}</div>
+                <div class="func-label">${item.funcLabel}</div>
+            `;
+            slotsEl.appendChild(card);
+        });
+
+        const distractorPool = [
+            keyObj.chords[0], keyObj.chords[1], keyObj.chords[2], keyObj.chords[3],
+            keyObj.chords[4], keyObj.chords[5], keyObj.vi7, keyObj.v7
+        ].filter(c => c !== targetItem.chord);
+
+        const uniqueDistractors = [...new Set(distractorPool)].sort(() => Math.random() - 0.5).slice(0, 3);
+        const choices = [targetItem.chord, ...uniqueDistractors].sort(() => Math.random() - 0.5);
+
+        const choicesEl = document.getElementById('quad-choices');
+        choicesEl.innerHTML = '';
+
+        choices.forEach(chord => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'game-btn';
+            btn.style.fontSize = '18px';
+            btn.style.padding = '12px 22px';
+            btn.textContent = chord;
+            btn.onclick = () => checkQuadradinhoAnswer(chord);
+            choicesEl.appendChild(btn);
+        });
+
+        playCurrentQuadradinho();
+    }
+
+    function playCurrentQuadradinho() {
+        if (!currentQuadData) return;
+        currentQuadData.quadSequence.forEach((item, i) => {
+            setTimeout(() => playChordSound(item.root, item.type, 0.52), i * 500);
+        });
+    }
+
+    function checkQuadradinhoAnswer(chosenChord) {
+        if (!currentQuadData) return;
+        const { keyObj, targetItem } = currentQuadData;
+        const feedback = document.getElementById('quad-feedback');
+
+        if (chosenChord === targetItem.chord) {
+            quadScore += 15;
+            quadStreak++;
+            recordKeyResult(keyObj, false);
+            document.getElementById('quad-score').textContent = quadScore;
+            document.getElementById('quad-streak').textContent = quadStreak;
+            feedback.style.color = "#4ade80";
+            feedback.textContent = `✅ Exato: ${targetItem.chord} (${targetItem.degreeLabel})`;
+            playCurrentQuadradinho();
+            setTimeout(nextQuadradinhoRound, 1700);
+        } else {
+            quadStreak = 0;
+            recordKeyResult(keyObj, true);
+            document.getElementById('quad-streak').textContent = quadStreak;
+            playTone(150, 0.25, "sawtooth");
+            feedback.style.color = "#f87171";
+            feedback.textContent = `❌ ${chosenChord} ≠ ${targetItem.degreeLabel}`;
+        }
+    }
+
+    // ============================================================
+    // 11. MODO 11: SEMÁFORO DE TENSÃO
+    // ============================================================
+    let trafficScore = 0, trafficStreak = 0, trafficData = null, trafficHadError = false;
+
+    function nextTrafficRound() {
+        const keyObj = pickWeightedKey();
+        const tIdx = [0, 2, 5][Math.floor(Math.random() * 3)];
+        const sIdx = [1, 3][Math.floor(Math.random() * 2)];
+        const dIdx = [4, 6][Math.floor(Math.random() * 2)];
+
+        const sequence = [
+            { func: "tonica",       label: "— Repouso (Tônica)", colorClass: "t-green",  chord: keyObj.chords[tIdx], root: keyObj.roots[tIdx], type: CHORD_TYPES[tIdx], deg: DEGREE_LABELS[tIdx] },
+            { func: "subdominante", label: "↗ Ponte (Subdom.)",   colorClass: "t-yellow", chord: keyObj.chords[sIdx], root: keyObj.roots[sIdx], type: CHORD_TYPES[sIdx], deg: DEGREE_LABELS[sIdx] },
+            { func: "dominante",    label: "⬆ Tensão (Dom.)",     colorClass: "t-red",    chord: keyObj.chords[dIdx], root: keyObj.roots[dIdx], type: CHORD_TYPES[dIdx], deg: DEGREE_LABELS[dIdx] }
+        ];
+
+        trafficData = { keyObj, sequence, currentStep: 0 };
+        trafficHadError = false;
+
+        document.getElementById('traffic-key-title').textContent = `Repouso ➔ Ponte ➔ Tensão (${keyObj.label}):`;
+        document.getElementById('traffic-feedback').textContent = '';
+
+        const slotsEl = document.getElementById('traffic-slots');
+        slotsEl.innerHTML = '';
+        sequence.forEach((item, pos) => {
+            const slot = document.createElement('div');
+            slot.className = `traffic-slot ${item.colorClass}`;
+            slot.id = `traffic-slot-${pos}`;
+            slot.innerHTML = `<div class="degree">${item.label}</div><strong style="font-size:22px; color: var(--text-muted);">?</strong>`;
+            slotsEl.appendChild(slot);
+        });
+
+        const poolEl = document.getElementById('traffic-pool');
+        poolEl.innerHTML = '';
+        [...sequence].sort(() => Math.random() - 0.5).forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'game-btn';
+            btn.style.fontSize = '20px';
+            btn.style.padding = '13px 26px';
+            btn.textContent = item.chord;
+            btn.onclick = () => handleTrafficClick(item, btn);
+            poolEl.appendChild(btn);
+        });
+    }
+
+    function handleTrafficClick(clickedItem, btnEl) {
+        if (!trafficData || trafficData.currentStep >= 3) return;
+        const { keyObj, sequence, currentStep } = trafficData;
+        const expected = sequence[currentStep];
+        const feedback = document.getElementById('traffic-feedback');
+
+        if (clickedItem.func === expected.func) {
+            btnEl.disabled = true;
+            const slot = document.getElementById(`traffic-slot-${currentStep}`);
+            slot.classList.add('filled');
+            slot.innerHTML = `<div class="degree">${expected.label}</div><strong style="font-size:20px; color:#fff;">${expected.chord} (${expected.deg})</strong>`;
+            playChordSound(expected.root, expected.type, 0.5);
+            trafficData.currentStep++;
+
+            if (trafficData.currentStep === 3) {
+                trafficScore += 15;
+                trafficStreak++;
+                recordKeyResult(keyObj, trafficHadError);
+                document.getElementById('traffic-score').textContent = trafficScore;
+                document.getElementById('traffic-streak').textContent = trafficStreak;
+                feedback.style.color = "#4ade80";
+                feedback.textContent = "✅ Sequência concluída!";
+                setTimeout(nextTrafficRound, 900);
+            } else {
+                feedback.textContent = '';
+            }
+        } else {
+            trafficHadError = true;
+            trafficStreak = 0;
+            document.getElementById('traffic-streak').textContent = trafficStreak;
+            playTone(150, 0.22, "sawtooth");
+            feedback.style.color = "#f87171";
+            feedback.textContent = `Buscando: ${expected.label}`;
+        }
+    }
+
+    // ============================================================
+    // 12. MODO 12: CHUVA DE ACORDES
+    // ============================================================
+    let rainInterval = null, rainScore = 0, rainLives = 3, rainKey = null, activeFalling = null;
+
+    function prepareRainGame() {
+        const btnContainer = document.getElementById('rain-buttons');
+        btnContainer.innerHTML = '';
+        DEGREES.forEach((deg, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'deg-btn';
+            btn.textContent = `Grau ${deg}`;
+            btn.onclick = () => handleRainGuess(idx);
+            btnContainer.appendChild(btn);
+        });
+    }
+
+    function startRainGame() {
+        stopRainGame();
+        rainScore = 0;
+        rainLives = 3;
+        rainKey = pickWeightedKey();
+        document.getElementById('rain-key').textContent = rainKey.label;
+        document.getElementById('rain-score').textContent = rainScore;
+        document.getElementById('rain-lives').textContent = rainLives;
+        document.getElementById('rain-feedback').textContent = '';
+        spawnFallingChord();
+    }
+
+    function stopRainGame() {
+        if (rainInterval) clearInterval(rainInterval);
+        rainInterval = null;
+        const arena = document.getElementById('rain-arena');
+        const existing = arena.querySelector('.falling-chord');
+        if (existing) existing.remove();
+        activeFalling = null;
+    }
+
+    function spawnFallingChord() {
+        if (rainLives <= 0) return;
+        const arena = document.getElementById('rain-arena');
+        const existing = arena.querySelector('.falling-chord');
+        if (existing) existing.remove();
+
+        const degIdx = Math.floor(Math.random() * 7);
+        const el = document.createElement('div');
+        el.className = 'falling-chord';
+        el.textContent = rainKey.chords[degIdx];
+        el.style.top = '0px';
+        arena.appendChild(el);
+
+        activeFalling = { degIdx, y: 0, el };
+
+        rainInterval = setInterval(() => {
+            if (!activeFalling) return;
+            activeFalling.y += 2.0;
+            activeFalling.el.style.top = `${activeFalling.y}px`;
+
+            if (activeFalling.y >= 205) {
+                clearInterval(rainInterval);
+                rainLives--;
+                recordKeyResult(rainKey, true);
+                document.getElementById('rain-lives').textContent = rainLives;
+                playTone(140, 0.25, "sawtooth");
+                document.getElementById('rain-feedback').style.color = "#f87171";
+                document.getElementById('rain-feedback').textContent = `${rainKey.chords[degIdx]} = ${DEGREE_LABELS[degIdx]}`;
+
+                if (rainLives <= 0) {
+                    stopRainGame();
+                    document.getElementById('rain-feedback').textContent = `Fim! Pontos: ${rainScore}`;
+                } else {
+                    setTimeout(spawnFallingChord, 650);
+                }
+            }
+        }, 30);
+    }
+
+    function handleRainGuess(guessedDegIdx) {
+        if (!activeFalling || rainLives <= 0) return;
+        if (guessedDegIdx === activeFalling.degIdx) {
+            clearInterval(rainInterval);
+            rainScore += 10;
+            recordKeyResult(rainKey, false);
+            document.getElementById('rain-score').textContent = rainScore;
+            playChordSound(rainKey.roots[guessedDegIdx], CHORD_TYPES[guessedDegIdx], 0.35);
+            document.getElementById('rain-feedback').style.color = "#4ade80";
+            document.getElementById('rain-feedback').textContent = `✅ ${rainKey.chords[guessedDegIdx]} = ${DEGREE_LABELS[guessedDegIdx]}`;
+            spawnFallingChord();
+        } else {
+            playTone(180, 0.15, "sawtooth");
+        }
+    }
+
+    // ============================================================
+    // 💾 MODAIS DE BACKUP & RELATÓRIO DE META
+    // ============================================================
+    function buildProgressExportString() {
+        return btoa(unescape(encodeURIComponent(JSON.stringify({
+            v: 1, target: dailyGoalTarget, progress: keyProgress, daily: loadDailyGoal()
+        }))));
+    }
+
+    function openProgressModal() {
+        document.getElementById('progressCodeBox').value = buildProgressExportString();
+        document.getElementById('progressModalMsg').textContent = '';
+        document.getElementById('progressModalMsg').className = 'modal-msg';
+        document.getElementById('progressModal').classList.add('open');
+    }
+
+    function closeProgressModal() { document.getElementById('progressModal').classList.remove('open'); }
+
+    function copyProgressCode() {
+        const box = document.getElementById('progressCodeBox');
+        const msg = document.getElementById('progressModalMsg');
+        box.value = buildProgressExportString();
+        box.select();
+        try { navigator.clipboard.writeText(box.value); } catch (e) { document.execCommand('copy'); }
+        msg.textContent = '✅ Código copiado!';
+        msg.className = 'modal-msg';
+    }
+
+    function downloadProgressFile() {
+        const blob = new Blob([JSON.stringify({
+            v: 1, target: dailyGoalTarget, progress: keyProgress, daily: loadDailyGoal()
+        }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `progresso-campo-harmonico-${getTodayDateStr()}.json`; a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById('progressModalMsg').textContent = '✅ Arquivo baixado!';
+    }
+
+    function applyImportedPayload(parsed) {
+        if (!parsed || typeof parsed !== 'object' || !parsed.progress) throw new Error('Inválido');
+        keyProgress = parsed.progress;
+        saveKeyProgress();
+        if (GOAL_OPTIONS.includes(parsed.target)) {
+            dailyGoalTarget = parsed.target;
+            safeStorageSet('harmoniaGoalTarget', String(dailyGoalTarget));
+        }
+        if (parsed.daily && parsed.daily.date === getTodayDateStr()) saveDailyGoal(parsed.daily);
+        updateDailyGoalUI();
+        updateMasteryAndErrorUI();
+        onActiveKeysChanged();
+    }
+
+    function importProgressCode() {
+        const raw = document.getElementById('progressCodeBox').value.trim();
+        const msg = document.getElementById('progressModalMsg');
+        try {
+            const parsed = raw.startsWith('{') ? JSON.parse(raw) : JSON.parse(decodeURIComponent(escape(atob(raw))));
+            applyImportedPayload(parsed);
+            msg.textContent = '🎉 Progresso restaurado!';
+            msg.className = 'modal-msg';
+        } catch (e) {
+            msg.textContent = '❌ Código inválido.';
+            msg.className = 'modal-msg error';
+        }
+    }
+
+    function importProgressFile(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const msg = document.getElementById('progressModalMsg');
+            try {
+                const raw = String(e.target.result || '').trim();
+                const parsed = raw.startsWith('{') ? JSON.parse(raw) : JSON.parse(decodeURIComponent(escape(atob(raw))));
+                applyImportedPayload(parsed);
+                document.getElementById('progressCodeBox').value = buildProgressExportString();
+                msg.textContent = '🎉 Arquivo restaurado!';
+                msg.className = 'modal-msg';
+            } catch (err) {
+                msg.textContent = '❌ Arquivo inválido.';
+                msg.className = 'modal-msg error';
+            }
+        };
+        reader.readAsText(file);
+        input.value = '';
+    }
+
+    let resetConfirmPending = false, resetConfirmTimer = null;
+    function resetAllProgressData() {
+        const btn = document.getElementById('resetProgressBtn');
+        const msg = document.getElementById('progressModalMsg');
+        if (!resetConfirmPending) {
+            resetConfirmPending = true;
+            btn.textContent = '⚠️ Confirmar Reset';
+            msg.textContent = '⚠️ Clique novamente para apagar todos os níveis.';
+            msg.className = 'modal-msg error';
+            if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+            resetConfirmTimer = setTimeout(() => { resetConfirmPending = false; btn.textContent = '🗑️ Resetar Dados'; }, 4000);
+            return;
+        }
+        clearTimeout(resetConfirmTimer);
+        resetConfirmPending = false;
+        btn.textContent = '🗑️ Resetar Dados';
+        keyProgress = {};
+        saveKeyProgress();
+        saveDailyGoal({ date: getTodayDateStr(), count: 0, reportShown: false });
+        reviewErrorsMode = false;
+        updateDailyGoalUI();
+        updateMasteryAndErrorUI();
+        onActiveKeysChanged();
+        document.getElementById('progressCodeBox').value = buildProgressExportString();
+        msg.textContent = '✅ Dados zerados!';
+        msg.className = 'modal-msg';
+    }
+
+    function openSessionReportModal() {
+        const data = loadDailyGoal();
+        document.getElementById('repTodayCount').textContent = data.count;
+        let consolidated = 0, toReinforce = 0;
+        Object.values(keyProgress).forEach(st => {
+            if (st.level === 'mastered' || st.level === 'star') consolidated++;
+            else if (st.level === 'critical' || st.level === 'reinforce') toReinforce++;
+        });
+        document.getElementById('repMasteredTotal').textContent = consolidated;
+        document.getElementById('repCriticalTotal').textContent = toReinforce;
+        document.getElementById('sessionReportModal').classList.add('open');
+    }
+
+    function closeSessionReportModal() { document.getElementById('sessionReportModal').classList.remove('open'); }
+
+    // ============================================================
+    // 🚀 INICIALIZAÇÃO
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedKeys = safeStorageGet('harmoniaEnabledKeys');
+        if (savedKeys) {
+            try {
+                const parsed = JSON.parse(savedKeys);
+                if (Array.isArray(parsed) && parsed.length > 0) enabledKeyNames = new Set(parsed);
+            } catch (e) {}
+        }
+        loadKeyProgress();
+        loadDailyGoalTarget();
+        updateDailyGoalUI();
+        updateMasteryAndErrorUI();
+        initKeyFilterPanel();
+        populateStudySelect();
+    });
+</script>
+</body>
+</html>
