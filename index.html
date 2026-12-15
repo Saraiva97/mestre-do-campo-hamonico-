@@ -7,7 +7,7 @@
     <style>
         :root {
             --bg-main: #090b16;
-            --bg-panel: rgba(18, 22, 41, 0.82);
+            --bg-panel: rgba(18, 22, 41, 0.85);
             --border-subtle: rgba(255, 255, 255, 0.08);
             --border-strong: rgba(255, 255, 255, 0.16);
             --text-primary: #f8fafc;
@@ -44,8 +44,13 @@
             user-select: none;
         }
 
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
-            min-height: 100vh;
+            min-height: 100dvh;
             background-color: var(--bg-main);
             background-image:
                 radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
@@ -55,7 +60,7 @@
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            padding: 16px 14px;
+            padding: 12px 10px;
         }
 
         .app-shell {
@@ -63,8 +68,29 @@
             max-width: 1140px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            transition: all 0.35s ease;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        /* MODO FOCO PARA CHUVA */
+        .app-shell.rain-focus-mode .topbar,
+        .app-shell.rain-focus-mode .sidebar-nav,
+        .app-shell.rain-focus-mode .legend-badges,
+        .app-shell.rain-focus-mode .app-footer {
+            display: none !important;
+        }
+        .app-shell.rain-focus-mode .workspace {
+            grid-template-columns: 1fr;
+        }
+        .app-shell.rain-focus-mode .stage-panel {
+            min-height: calc(100dvh - 24px);
+            justify-content: space-between;
+            padding: 14px 12px;
+        }
+        .app-shell.rain-focus-mode .rain-arena {
+            height: 54dvh;
+            min-height: 310px;
+            max-height: 440px;
         }
 
         /* ================= TOPBAR ================= */
@@ -73,8 +99,8 @@
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--border-subtle);
-            border-radius: 24px;
-            padding: 14px 18px;
+            border-radius: 22px;
+            padding: 12px 16px;
             box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
         }
 
@@ -82,29 +108,29 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .brand-logo {
-            width: 42px; height: 42px;
-            border-radius: 14px;
+            width: 40px; height: 40px;
+            border-radius: 13px;
             background: var(--accent-gradient);
             display: flex; align-items: center; justify-content: center;
-            font-size: 22px;
+            font-size: 20px;
             box-shadow: 0 6px 20px var(--accent-glow);
             transition: all 0.35s ease;
             flex-shrink: 0;
         }
 
         .brand-text h1 {
-            font-size: 18.5px;
+            font-size: clamp(16px, 4vw, 18.5px);
             font-weight: 800;
             letter-spacing: -0.4px;
             background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
@@ -114,7 +140,7 @@
         }
 
         .brand-text .subtitle {
-            font-size: 11.5px;
+            font-size: 11px;
             color: var(--text-secondary);
             margin-top: 1px;
         }
@@ -122,25 +148,26 @@
         .controls-bar {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
         .pill-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 8px 13px;
+            gap: 5px;
+            padding: 8px 11px;
             border-radius: 999px;
             background: rgba(14, 165, 233, 0.12);
             border: 1px solid rgba(14, 165, 233, 0.28);
             color: #7dd3fc;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
+            min-height: 34px;
         }
-        .pill-btn:hover { background: rgba(14, 165, 233, 0.22); color: #fff; transform: translateY(-1px); }
+        .pill-btn:hover { background: rgba(14, 165, 233, 0.22); color: #fff; }
 
         .review-errors-btn {
             background: rgba(245, 158, 11, 0.12);
@@ -166,12 +193,12 @@
         .active-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 7px 13px;
+            gap: 5px;
+            padding: 6px 11px;
             border-radius: 999px;
             background: rgba(16, 185, 129, 0.12);
             border: 1px solid rgba(16, 185, 129, 0.25);
-            font-size: 12px;
+            font-size: 11.5px;
             color: #6ee7b7;
             font-weight: 600;
         }
@@ -181,7 +208,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 8px;
             flex-wrap: wrap;
             margin-top: 10px;
             padding-top: 10px;
@@ -191,20 +218,20 @@
         .mastery-summary-bar {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: wrap;
             font-size: 11px;
         }
         .m-pill {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            padding: 3px 9px;
+            gap: 3px;
+            padding: 3px 8px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.07);
             font-weight: 600;
-            font-size: 11px;
+            font-size: 10.5px;
         }
         .m-pill strong { color: #fff; font-weight: 800; }
         .m-pill.critical  { border-color: rgba(239, 68, 68, 0.3);  color: #fca5a5; }
@@ -215,12 +242,12 @@
         .daily-goal-wrap {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             background: rgba(0, 0, 0, 0.28);
             border: 1px solid var(--border-subtle);
-            padding: 5px 12px;
+            padding: 4px 10px;
             border-radius: 999px;
-            font-size: 11.5px;
+            font-size: 11px;
             color: var(--text-secondary);
             font-weight: 600;
         }
@@ -230,15 +257,13 @@
             border: 1px solid rgba(245, 158, 11, 0.4);
             color: #fbbf24;
             font-weight: 800;
-            font-size: 11.5px;
+            font-size: 11px;
             padding: 1px 7px;
             border-radius: 6px;
             cursor: pointer;
-            transition: all 0.15s ease;
         }
-        .daily-goal-target-btn:hover { background: rgba(245, 158, 11, 0.32); color: #fff; }
         .daily-goal-bar {
-            width: 80px; height: 6px;
+            width: 64px; height: 6px;
             background: rgba(255, 255, 255, 0.08);
             border-radius: 999px;
             overflow: hidden;
@@ -273,7 +298,7 @@
             margin-bottom: 10px;
         }
         .quick-chip {
-            padding: 5px 11px;
+            padding: 6px 11px;
             border-radius: 999px;
             font-size: 11.5px;
             font-weight: 700;
@@ -281,27 +306,25 @@
             background: rgba(255, 255, 255, 0.06);
             color: var(--text-secondary);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.15s ease;
         }
         .quick-chip:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
 
         .keys-grid {
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
             gap: 6px;
         }
         .key-toggle-btn {
-            padding: 6px 12px;
+            padding: 8px 6px;
             border-radius: 10px;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 700;
             cursor: pointer;
             background: rgba(255, 255, 255, 0.04);
             color: var(--text-muted);
             border: 1px solid rgba(255, 255, 255, 0.07);
-            transition: all 0.15s ease;
+            text-align: center;
         }
-        .key-toggle-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
         .key-toggle-btn.active {
             background: linear-gradient(135deg, #0ea5e9, #6366f1);
             border-color: rgba(255, 255, 255, 0.3);
@@ -313,7 +336,7 @@
         .workspace {
             display: grid;
             grid-template-columns: 235px 1fr;
-            gap: 14px;
+            gap: 12px;
             align-items: start;
         }
 
@@ -322,7 +345,7 @@
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--border-subtle);
-            border-radius: 24px;
+            border-radius: 22px;
             padding: 10px;
             display: flex;
             flex-direction: column;
@@ -356,6 +379,7 @@
             background: transparent;
             color: var(--text-secondary);
             text-align: left;
+            min-height: 42px;
         }
         .menu-btn .m-icon {
             width: 28px; height: 28px;
@@ -364,11 +388,10 @@
             display: flex; align-items: center; justify-content: center;
             font-size: 15px;
             flex-shrink: 0;
-            transition: all 0.2s ease;
         }
         .menu-btn .m-info { display: flex; flex-direction: column; line-height: 1.15; }
         .menu-btn .m-desc { font-size: 10px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
-        .menu-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; transform: translateX(3px); }
+        .menu-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
         .menu-btn.active {
             background: rgba(255, 255, 255, 0.09);
             color: #fff;
@@ -385,9 +408,9 @@
             -webkit-backdrop-filter: blur(22px);
             border: 1px solid var(--border-subtle);
             border-top: 3px solid var(--accent);
-            border-radius: 28px;
-            padding: 24px 22px;
-            min-height: 520px;
+            border-radius: 26px;
+            padding: 20px 18px;
+            min-height: 500px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -395,36 +418,37 @@
             transition: border-color 0.35s ease, box-shadow 0.35s ease;
             position: relative;
             overflow: hidden;
+            width: 100%;
         }
 
         /* Badges de Função */
         .legend-badges {
             display: flex;
-            gap: 8px;
-            margin-bottom: 18px;
+            gap: 6px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
             justify-content: center;
         }
         .badge {
-            padding: 5px 12px;
+            padding: 4px 10px;
             border-radius: 999px;
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             border: 1px solid transparent;
         }
         .badge.tonica { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
         .badge.subdominante { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
         .badge.dominante { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
 
-        .game-screen { display: none; animation: fadeSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1); width: 100%; }
+        .game-screen { display: none; animation: fadeSlide 0.25s cubic-bezier(0.22, 1, 0.36, 1); width: 100%; }
         .game-screen.active { display: flex; flex-direction: column; align-items: center; }
 
         @keyframes fadeSlide {
-            from { opacity: 0; transform: translateY(10px) scale(0.99); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes shake {
             0%,100% { transform: translateX(0); }
@@ -438,23 +462,23 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
             background: rgba(0, 0, 0, 0.35);
             border: 1px solid var(--border-subtle);
-            padding: 7px 16px;
+            padding: 7px 14px;
             border-radius: 999px;
-            font-size: 13px;
+            font-size: 12.5px;
             color: var(--text-secondary);
             margin-bottom: 12px;
             flex-wrap: wrap;
         }
-        .hud-pill span { font-weight: 800; color: #fff; font-size: 14px; }
+        .hud-pill span { font-weight: 800; color: #fff; font-size: 13.5px; }
 
         .cmd-title {
-            font-size: 20px;
+            font-size: clamp(16.5px, 4.2vw, 20px);
             font-weight: 800;
             color: #fff;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             text-align: center;
             letter-spacing: -0.3px;
         }
@@ -464,29 +488,29 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 11px 20px;
+            padding: 10px 18px;
             font-size: 13.5px;
             font-weight: 700;
             border: none;
-            border-radius: 14px;
+            border-radius: 13px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.15s ease;
             color: #fff;
             background: var(--accent-gradient);
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+            min-height: 40px;
         }
-        .game-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
+        .game-btn:hover:not(:disabled) { filter: brightness(1.07); }
         .game-btn:active:not(:disabled) { transform: scale(0.96); }
         .game-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .game-btn.ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; }
-        .game-btn.ghost:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
         .game-btn.green  { background: linear-gradient(135deg, #10b981, #059669); }
         .game-btn.purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
         .game-btn.blue   { background: linear-gradient(135deg, #3b82f6, #0ea5e9); }
         .game-btn.orange { background: linear-gradient(135deg, #f59e0b, #ea580c); }
 
         .filter-select {
-            padding: 9px 16px;
+            padding: 9px 14px;
             border-radius: 999px;
             background: rgba(0, 0, 0, 0.4);
             color: #fff;
@@ -495,63 +519,110 @@
             font-weight: 700;
             cursor: pointer;
             outline: none;
+            min-height: 40px;
         }
         .filter-select option { background: #121629; color: #fff; }
 
         .result-banner {
-            font-size: 15.5px;
+            font-size: 15px;
             font-weight: 700;
-            margin-top: 14px;
-            min-height: 26px;
+            margin-top: 12px;
+            min-height: 24px;
             text-align: center;
         }
 
-        /* ================= 1. ESTUDO LIVRE ================= */
-        .chords-grid {
+        /* ================= 1. ESTUDO E ORDENAÇÃO (EMBARALHADO) ================= */
+        .study-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            width: 100%;
+        }
+
+        .study-target-slots {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 10px;
+            gap: 8px;
             width: 100%;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
         }
-        .chord-card {
-            background: rgba(9, 11, 22, 0.65);
-            border: 1px solid var(--border-subtle);
-            border-bottom: 4px solid transparent;
-            border-radius: 16px;
-            padding: 14px 6px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.18s ease;
+        .study-slot {
+            background: rgba(9, 11, 22, 0.55);
+            border: 2px dashed rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 10px 4px;
+            min-height: 76px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            text-align: center;
+            transition: all 0.2s ease;
         }
-        .chord-card:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.08); border-color: var(--border-strong); }
-        .chord-card:active { transform: scale(0.95); }
-        .chord-card.tonica { border-bottom-color: var(--tonica); }
-        .chord-card.subdominante { border-bottom-color: var(--subdominante); }
-        .chord-card.dominante { border-bottom-color: var(--dominante); }
+        .study-slot.next-target {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+            box-shadow: 0 0 14px var(--accent-glow);
+        }
+        .study-slot.solved {
+            border-style: solid;
+            background: rgba(255, 255, 255, 0.06);
+        }
 
-        .degree { font-size: 11px; color: var(--text-secondary); font-weight: 700; margin-bottom: 4px; }
-        .chord-name { font-size: 22px; font-weight: 800; color: #fff; }
-        .func-label { font-size: 10.5px; margin-top: 5px; opacity: 0.85; font-weight: 600; }
+        .chords-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 14px;
+        }
+        .chord-card {
+            background: rgba(9, 11, 22, 0.72);
+            border: 1px solid var(--border-strong);
+            border-bottom: 4px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 14px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 72px;
+        }
+        .chord-card:hover:not(.used) { transform: translateY(-2px); background: rgba(255, 255, 255, 0.1); border-color: var(--accent); }
+        .chord-card:active:not(.used) { transform: scale(0.95); }
+        .chord-card.used {
+            opacity: 0.32;
+            cursor: default;
+            transform: none;
+        }
+        .chord-card.revealed.tonica { border-bottom-color: var(--tonica); }
+        .chord-card.revealed.subdominante { border-bottom-color: var(--subdominante); }
+        .chord-card.revealed.dominante { border-bottom-color: var(--dominante); }
+
+        .degree { font-size: 10.5px; color: var(--text-secondary); font-weight: 700; margin-bottom: 3px; }
+        .chord-name { font-size: clamp(18px, 4.5vw, 22px); font-weight: 800; color: #fff; }
+        .func-label { font-size: 10px; margin-top: 4px; opacity: 0.85; font-weight: 600; }
 
         .sequencer-box {
             width: 100%;
             background: rgba(9, 11, 22, 0.55);
             border: 1px solid var(--border-subtle);
-            padding: 16px;
-            border-radius: 20px;
+            padding: 14px;
+            border-radius: 18px;
             text-align: center;
         }
         .sequence-slots {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             justify-content: center;
-            min-height: 48px;
-            margin-bottom: 12px;
+            min-height: 44px;
+            margin-bottom: 10px;
             flex-wrap: wrap;
             align-items: center;
         }
@@ -559,35 +630,34 @@
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid var(--border-subtle);
             border-bottom: 4px solid var(--accent);
-            padding: 8px 15px;
-            border-radius: 12px;
+            padding: 7px 13px;
+            border-radius: 11px;
             font-weight: 800;
-            font-size: 16px;
+            font-size: 15px;
             cursor: pointer;
-            transition: transform 0.15s;
         }
-        .seq-item:hover { transform: scale(1.05); }
 
         /* ================= 2. MONTAGEM ================= */
         .drop-zones {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 10px;
+            gap: 8px;
             width: 100%;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
         .drop-slot {
             background: rgba(9, 11, 22, 0.55);
             border: 2px dashed rgba(255, 255, 255, 0.16);
-            border-radius: 16px;
-            min-height: 92px;
+            border-radius: 15px;
+            min-height: 84px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 6px;
+            padding: 6px 4px;
             cursor: pointer;
             transition: all 0.2s ease;
+            text-align: center;
         }
         .drop-slot:hover, .drop-slot.drag-over { border-color: var(--accent); background: rgba(255, 255, 255, 0.06); }
         .drop-slot.filled { border-style: solid; background: rgba(255, 255, 255, 0.05); }
@@ -595,27 +665,28 @@
         .draggable-pool {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             justify-content: center;
-            min-height: 60px;
-            padding: 14px;
+            min-height: 58px;
+            padding: 12px;
             background: rgba(9, 11, 22, 0.45);
             border: 1px solid var(--border-subtle);
-            border-radius: 20px;
+            border-radius: 18px;
             width: 100%;
         }
         .drag-chord {
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.14);
             color: #fff;
-            padding: 11px 20px;
-            border-radius: 14px;
-            font-size: 18px;
+            padding: 11px 18px;
+            border-radius: 13px;
+            font-size: 17px;
             font-weight: 800;
             cursor: grab;
-            transition: all 0.15s ease;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
         }
-        .drag-chord:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-2px); }
         .drag-chord.selected {
             background: var(--accent-gradient);
             border-color: #fff;
@@ -626,8 +697,8 @@
         /* ================= 3. CÍRCULO DAS QUINTAS ================= */
         .circle-container {
             position: relative;
-            width: 320px;
-            height: 320px;
+            width: min(310px, 82vw);
+            height: min(310px, 82vw);
             margin: 6px auto;
         }
         svg { width: 100%; height: 100%; overflow: visible; }
@@ -637,7 +708,6 @@
             stroke: #090b16;
             stroke-width: 2.5;
         }
-        .wedge:hover { opacity: 0.85; }
         .wedge-text {
             fill: #fff;
             font-size: 13px;
@@ -651,26 +721,21 @@
         .intruder-options {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
+            gap: 12px;
             width: 100%;
-            max-width: 480px;
-            margin: 10px 0;
+            max-width: 460px;
+            margin: 8px 0;
         }
         .intruder-btn {
             background: rgba(255, 255, 255, 0.05);
             border: 2px solid rgba(255, 255, 255, 0.1);
             color: #fff;
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 800;
-            padding: 22px 14px;
-            border-radius: 18px;
+            padding: 20px 12px;
+            border-radius: 16px;
             cursor: pointer;
             transition: all 0.15s ease;
-        }
-        .intruder-btn:hover:not(:disabled) {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: var(--accent);
-            transform: translateY(-2px);
         }
         .intruder-btn.found-valid {
             background: rgba(16, 185, 129, 0.18);
@@ -687,57 +752,54 @@
 
         /* ================= 5. DETETIVE ================= */
         .clues-row {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            margin: 10px 0 16px 0;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            max-width: 460px;
+            margin: 8px 0 14px 0;
         }
         .clue-card {
             background: rgba(9, 11, 22, 0.65);
             border: 2px solid var(--accent);
-            padding: 16px 24px;
-            border-radius: 18px;
-            font-size: 24px;
+            padding: 14px 6px;
+            border-radius: 15px;
+            font-size: clamp(18px, 4.5vw, 23px);
             font-weight: 800;
             color: #fff;
             cursor: pointer;
-            transition: transform 0.15s;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
         }
-        .clue-card:hover { transform: translateY(-3px); }
         .detective-choices {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
+            gap: 10px;
             width: 100%;
-            max-width: 480px;
+            max-width: 460px;
         }
 
         /* ================= 6. RELATIVOS ================= */
         .relatives-board {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 24px;
+            gap: 14px;
             width: 100%;
-            max-width: 520px;
+            max-width: 480px;
             margin: 8px 0;
         }
-        .rel-col { display: flex; flex-direction: column; gap: 10px; }
+        .rel-col { display: flex; flex-direction: column; gap: 9px; }
         .rel-col-title { text-align: center; font-size: 11px; color: var(--text-secondary); font-weight: 800; letter-spacing: 0.8px; }
         .rel-item {
             background: rgba(255, 255, 255, 0.05);
             border: 2px solid rgba(255, 255, 255, 0.1);
             color: #fff;
-            padding: 14px;
-            border-radius: 16px;
-            font-size: 20px;
+            padding: 14px 10px;
+            border-radius: 15px;
+            font-size: 19px;
             font-weight: 800;
             text-align: center;
             cursor: pointer;
-            transition: all 0.15s ease;
         }
-        .rel-item:hover:not(.matched) { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.25); }
         .rel-item.selected { border-color: var(--accent); background: rgba(236, 72, 153, 0.18); transform: scale(1.03); }
         .rel-item.matched { border-color: #10b981; background: rgba(16, 185, 129, 0.15); color: #6ee7b7; cursor: default; }
 
@@ -745,84 +807,81 @@
         .alchemy-stage {
             background: rgba(9, 11, 22, 0.65);
             border: 1px solid var(--border-subtle);
-            border-radius: 24px;
-            padding: 20px 36px;
+            border-radius: 22px;
+            padding: 18px 28px;
             text-align: center;
-            margin-bottom: 18px;
-            min-width: 260px;
+            margin-bottom: 16px;
+            width: 100%;
+            max-width: 340px;
         }
-        .alchemy-target-chord { font-size: 44px; font-weight: 800; color: #fff; margin-top: 4px; }
+        .alchemy-target-chord { font-size: 42px; font-weight: 800; color: #fff; margin-top: 4px; }
         .vector-buttons {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
+            gap: 10px;
             width: 100%;
-            max-width: 600px;
+            max-width: 580px;
         }
         .vector-btn {
             background: rgba(255, 255, 255, 0.05);
             border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 18px;
-            padding: 18px 10px;
+            border-radius: 16px;
+            padding: 16px 10px;
             color: #fff;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
-            transition: all 0.15s ease;
+            gap: 5px;
         }
-        .vector-btn:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.1); }
-        .vector-btn.v-tonica:hover { border-color: var(--tonica); }
-        .vector-btn.v-sub:hover { border-color: var(--subdominante); }
-        .vector-btn.v-dom:hover { border-color: var(--dominante); }
-        .vector-symbol { font-size: 32px; font-weight: 900; line-height: 1; }
-        .vector-title { font-size: 14.5px; font-weight: 800; }
+        .vector-symbol { font-size: 30px; font-weight: 900; line-height: 1; }
+        .vector-title { font-size: 14px; font-weight: 800; }
 
         /* ================= 8. TRANSPOSITOR ================= */
         .transposer-box {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             width: 100%;
-            max-width: 650px;
+            max-width: 620px;
             margin-bottom: 14px;
         }
         .trans-row {
             background: rgba(9, 11, 22, 0.55);
             border: 1px solid var(--border-subtle);
-            border-radius: 18px;
-            padding: 12px;
+            border-radius: 16px;
+            padding: 10px;
             text-align: center;
         }
-        .trans-row-label { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 700; }
-        .trans-slots { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .trans-row-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 700; }
+        .trans-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
         .trans-card {
             background: rgba(255, 255, 255, 0.05);
             border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 14px;
-            padding: 9px 16px;
-            min-width: 76px;
+            border-radius: 13px;
+            padding: 8px 6px;
             text-align: center;
         }
         .trans-card.target-slot { border-style: dashed; border-color: var(--accent); }
         .trans-card.target-slot.filled { border-style: solid; border-color: #10b981; background: rgba(16, 185, 129, 0.15); }
-        .trans-pool { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .trans-pool { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 100%; }
 
         /* ================= 9 & 10. CADÊNCIA 2-5-1 & QUADRADINHO ================= */
         .cadence-slots {
             display: flex;
-            gap: 12px;
+            gap: 8px;
             justify-content: center;
-            margin: 10px 0 16px 0;
+            margin: 8px 0 14px 0;
             flex-wrap: wrap;
+            width: 100%;
         }
         .cadence-card {
             background: rgba(9, 11, 22, 0.65);
             border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 18px;
-            padding: 16px 20px;
-            min-width: 102px;
+            border-radius: 16px;
+            padding: 14px 12px;
+            flex: 1 1 74px;
+            max-width: 118px;
             text-align: center;
         }
         .cadence-card.missing {
@@ -830,10 +889,11 @@
             background: rgba(56, 189, 248, 0.1);
         }
         .cadence-choices {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
             gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
+            width: 100%;
+            max-width: 420px;
         }
 
         /* ================= 11. SEMÁFORO DE TENSÃO ================= */
@@ -841,23 +901,23 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             width: 100%;
-            max-width: 600px;
+            max-width: 580px;
         }
         .traffic-lights {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
+            gap: 10px;
             width: 100%;
         }
         .traffic-slot {
             background: rgba(9, 11, 22, 0.6);
             border: 2px dashed rgba(255, 255, 255, 0.16);
-            border-radius: 18px;
-            padding: 14px 8px;
+            border-radius: 16px;
+            padding: 12px 8px;
             text-align: center;
-            min-height: 94px;
+            min-height: 86px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -867,19 +927,62 @@
         .traffic-slot.t-yellow { border-color: var(--subdominante); }
         .traffic-slot.t-red { border-color: var(--dominante); }
         .traffic-slot.filled { border-style: solid; background: rgba(255, 255, 255, 0.05); }
-        .traffic-pool { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .traffic-pool { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; width: 100%; }
 
-        /* ================= 12. CHUVA DE ACORDES ================= */
+        /* ================= 12. CHUVA DE ACORDES (PROTAGONISTA) ================= */
+        .rain-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            max-width: 520px;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid var(--border-strong);
+            padding: 8px 12px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .rain-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .rain-stats strong { color: #fff; }
+        .rain-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
         .rain-arena {
             position: relative;
             width: 100%;
-            max-width: 480px;
-            height: 260px;
-            background: rgba(9, 11, 22, 0.7);
+            max-width: 520px;
+            height: 46dvh;
+            min-height: 290px;
+            max-height: 390px;
+            background:
+                linear-gradient(180deg, rgba(20, 184, 166, 0.06) 0%, rgba(9, 11, 22, 0.92) 85%, rgba(239, 68, 68, 0.14) 100%);
             border-radius: 22px;
             overflow: hidden;
-            border: 1px solid var(--border-subtle);
-            margin-bottom: 14px;
+            border: 1.5px solid rgba(20, 184, 166, 0.32);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+            margin-bottom: 12px;
+        }
+        .rain-arena-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(32px, 9vw, 48px);
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.04);
+            pointer-events: none;
+            white-space: nowrap;
         }
         .falling-chord {
             position: absolute;
@@ -887,38 +990,58 @@
             transform: translateX(-50%);
             background: var(--accent-gradient);
             color: #fff;
-            font-size: 24px;
+            font-size: clamp(26px, 6.5vw, 32px);
             font-weight: 900;
-            padding: 10px 26px;
+            padding: 12px 30px;
             border-radius: 999px;
-            box-shadow: 0 6px 20px var(--accent-glow);
+            box-shadow: 0 8px 26px var(--accent-glow), 0 0 0 2px rgba(255, 255, 255, 0.22);
+            letter-spacing: 0.5px;
+            will-change: top;
         }
         .danger-line {
             position: absolute;
-            bottom: 12px;
+            bottom: 14px;
             width: 100%;
             height: 3px;
             background: var(--dominante);
-            opacity: 0.75;
+            box-shadow: 0 0 12px var(--dominante);
+            opacity: 0.85;
         }
         .degree-buttons {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            width: 100%;
+            max-width: 520px;
         }
         .deg-btn {
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.07);
             color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 11px 16px;
-            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 14px 4px;
+            border-radius: 14px;
             font-weight: 800;
-            font-size: 14px;
+            font-size: 16px;
             cursor: pointer;
-            transition: all 0.15s;
+            transition: all 0.12s;
+            min-height: 52px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.1;
         }
-        .deg-btn:hover { background: var(--accent); color: #090b16; transform: translateY(-2px); }
+        .deg-btn small {
+            font-size: 9.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .deg-btn:active {
+            background: var(--accent);
+            color: #090b16;
+            transform: scale(0.94);
+        }
 
         /* ================= MODAIS ================= */
         .modal-backdrop {
@@ -931,35 +1054,33 @@
             z-index: 999;
             align-items: center;
             justify-content: center;
-            padding: 16px;
-            animation: fadeSlide 0.2s ease;
+            padding: 14px;
         }
         .modal-backdrop.open { display: flex; }
 
         .modal-card {
             width: 100%;
-            max-width: 480px;
+            max-width: 460px;
             background: #121629;
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-top: 3px solid #f59e0b;
-            border-radius: 24px;
-            padding: 24px;
+            border-radius: 22px;
+            padding: 20px;
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
             color: var(--text-primary);
             position: relative;
         }
-        .modal-card h2 { font-size: 19px; font-weight: 800; margin-bottom: 6px; color: #fff; }
-        .modal-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px; }
+        .modal-card h2 { font-size: 18px; font-weight: 800; margin-bottom: 6px; color: #fff; }
+        .modal-card p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px; }
         .modal-close {
-            position: absolute; top: 16px; right: 16px;
-            width: 30px; height: 30px; border-radius: 50%;
+            position: absolute; top: 14px; right: 14px;
+            width: 32px; height: 32px; border-radius: 50%;
             border: 1px solid var(--border-subtle);
             background: rgba(255, 255, 255, 0.06);
             color: var(--text-secondary); font-size: 15px; cursor: pointer;
         }
-        .modal-close:hover { color: #fff; background: rgba(255, 255, 255, 0.14); }
         .code-textarea {
-            width: 100%; height: 84px;
+            width: 100%; height: 80px;
             background: rgba(0, 0, 0, 0.45);
             border: 1px solid var(--border-strong);
             border-radius: 12px; padding: 10px 12px;
@@ -976,16 +1097,15 @@
         .report-stat-box {
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border-subtle);
-            border-radius: 14px; padding: 10px 8px; text-align: center;
+            border-radius: 14px; padding: 10px 6px; text-align: center;
         }
         .report-stat-box .r-num { font-size: 20px; font-weight: 800; color: #fff; }
-        .report-stat-box .r-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+        .report-stat-box .r-lbl { font-size: 10.5px; color: var(--text-secondary); margin-top: 2px; }
 
         .app-footer {
-            text-align: center; font-size: 12px; color: var(--text-muted);
+            text-align: center; font-size: 11.5px; color: var(--text-muted);
             padding: 4px 0;
         }
-        .app-footer strong { color: var(--text-secondary); }
 
         /* ================= RESPONSIVIDADE MOBILE & TABLET ================= */
         @media (max-width: 880px) {
@@ -994,36 +1114,67 @@
                 flex-direction: row;
                 overflow-x: auto;
                 padding: 8px;
-                border-radius: 20px;
+                border-radius: 18px;
                 gap: 6px;
                 max-height: none;
+                scroll-snap-type: x proximity;
             }
             .sidebar-title { display: none; }
-            .menu-btn { width: auto; flex: 0 0 auto; padding: 8px 12px; border-radius: 12px; }
+            .menu-btn {
+                width: auto;
+                flex: 0 0 auto;
+                padding: 7px 11px;
+                border-radius: 12px;
+                scroll-snap-align: start;
+            }
             .menu-btn .m-desc { display: none; }
-            .menu-btn:hover { transform: translateY(-2px); }
-            .stage-panel { min-height: auto; padding: 20px 14px; border-radius: 24px; }
+            .stage-panel { min-height: auto; padding: 16px 12px; border-radius: 22px; }
         }
 
-        @media (max-width: 640px) {
-            body { padding: 10px; }
-            .topbar { padding: 12px 14px; border-radius: 20px; }
-            .brand-logo { width: 36px; height: 36px; font-size: 18px; }
-            .brand-text h1 { font-size: 16px; }
-            .cmd-title { font-size: 17px; }
-            .chords-grid, .drop-zones { grid-template-columns: repeat(4, 1fr); gap: 7px; }
-            .chord-card { padding: 10px 4px; }
-            .chord-name { font-size: 18px; }
-            .vector-buttons { grid-template-columns: 1fr; }
-            .traffic-lights { grid-template-columns: 1fr; }
-            .detective-choices { grid-template-columns: 1fr; }
-            .circle-container { width: 280px; height: 280px; }
-            .alchemy-target-chord { font-size: 36px; }
+        @media (max-width: 600px) {
+            body { padding: 8px; }
+            .topbar { padding: 10px 12px; border-radius: 18px; }
+            .brand-logo { width: 34px; height: 34px; font-size: 17px; }
+            .brand-text .subtitle { display: none; }
+            .controls-bar { width: 100%; justify-content: space-between; }
+            .pill-btn { padding: 7px 9px; font-size: 11px; }
+            .active-badge { padding: 6px 9px; font-size: 11px; }
+
+            .study-target-slots,
+            .chords-grid,
+            .drop-zones {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+            .study-slot { min-height: 66px; padding: 8px 3px; }
+            .chord-card { min-height: 64px; padding: 10px 4px; }
+
+            .vector-buttons,
+            .traffic-lights {
+                grid-template-columns: 1fr;
+            }
+            .vector-btn {
+                flex-direction: row;
+                justify-content: center;
+                padding: 13px 14px;
+            }
+            .vector-symbol { font-size: 24px; }
+
+            .degree-buttons {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+            .deg-btn {
+                min-height: 54px;
+                font-size: 18px;
+            }
+
             .intruder-btn { font-size: 20px; padding: 16px 10px; }
-            .cadence-card { min-width: 74px; padding: 12px 10px; }
+            .alchemy-target-chord { font-size: 36px; }
+            .rain-arena { height: 44dvh; min-height: 270px; }
         }
 
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
     </style>
@@ -1049,29 +1200,29 @@
                 </button>
 
                 <button type="button" class="pill-btn review-errors-btn" id="reviewErrorsBtn" onclick="toggleReviewErrors()">
-                    ⚠️ Revisar Erros (<span id="errorCountDisplay">0</span>)
+                    ⚠️ Erros (<span id="errorCountDisplay">0</span>)
                 </button>
 
                 <button type="button" class="pill-btn backup-btn" onclick="openProgressModal()">
-                    💾 Progresso
+                    💾 Backup
                 </button>
 
                 <div class="active-badge">
-                    🎯 <span id="countDisplay">7</span> tons
+                    🎯 <span id="countDisplay">7</span>
                 </div>
             </div>
         </div>
 
         <div class="topbar-subrow">
             <div class="mastery-summary-bar">
-                <span class="m-pill critical">🔴 Crítico: <strong id="cntCritical">0</strong></span>
-                <span class="m-pill reinforce">🟡 Reforço: <strong id="cntReinforce">0</strong></span>
-                <span class="m-pill mastered">🟢 Dominado: <strong id="cntMastered">0</strong></span>
-                <span class="m-pill star">⭐ Mestre: <strong id="cntStar">0</strong></span>
+                <span class="m-pill critical">🔴 <strong id="cntCritical">0</strong></span>
+                <span class="m-pill reinforce">🟡 <strong id="cntReinforce">0</strong></span>
+                <span class="m-pill mastered">🟢 <strong id="cntMastered">0</strong></span>
+                <span class="m-pill star">⭐ <strong id="cntStar">0</strong></span>
             </div>
 
             <div class="daily-goal-wrap" id="dailyGoalWrap">
-                <span>🔥 Meta de hoje: <strong id="dailyGoalCount">0</strong> / <button type="button" class="daily-goal-target-btn" id="dailyGoalTargetBtn" onclick="cycleDailyGoalTarget()" title="Alterar meta">20</button></span>
+                <span>🔥 Meta: <strong id="dailyGoalCount">0</strong>/<button type="button" class="daily-goal-target-btn" id="dailyGoalTargetBtn" onclick="cycleDailyGoalTarget()" title="Alterar meta">20</button></span>
                 <div class="daily-goal-bar"><div class="daily-goal-fill" id="dailyGoalFill"></div></div>
             </div>
         </div>
@@ -1081,7 +1232,7 @@
             <div class="drawer-quick-row">
                 <button type="button" class="quick-chip" onclick="selectKeyGroup('no-flats')">✨ Sem Bemóis (7)</button>
                 <button type="button" class="quick-chip" onclick="selectKeyGroup('naturals')">🎹 Naturais C–B (7)</button>
-                <button type="button" class="quick-chip" onclick="selectKeyGroup('all')">🌐 Todos os Tons (12)</button>
+                <button type="button" class="quick-chip" onclick="selectKeyGroup('all')">🌐 Todos (12)</button>
             </div>
             <div class="keys-grid" id="keysGrid"></div>
         </div>
@@ -1095,12 +1246,12 @@
 
             <button class="menu-btn active" data-game="estudo" data-icon="🎹">
                 <span class="m-icon">🎹</span>
-                <span class="m-info">1. Estudo<span class="m-desc">Explore e monte progressões</span></span>
+                <span class="m-info">1. Estudo<span class="m-desc">Ordene o campo embaralhado</span></span>
             </button>
 
             <button class="menu-btn" data-game="montagem" data-icon="🧩">
                 <span class="m-icon">🧩</span>
-                <span class="m-info">2. Montagem<span class="m-desc">Ordene os graus 1 a 7</span></span>
+                <span class="m-info">2. Montagem<span class="m-desc">Arraste os graus 1 a 7</span></span>
             </button>
 
             <button class="menu-btn" data-game="circulo" data-icon="🎡">
@@ -1150,7 +1301,7 @@
 
             <button class="menu-btn" data-game="chuva" data-icon="🌧️">
                 <span class="m-icon">🌧️</span>
-                <span class="m-info">12. Chuva<span class="m-desc">Reflexo rápido (teclas 1–7)</span></span>
+                <span class="m-info">12. Chuva<span class="m-desc">Reflexo rápido (1–7)</span></span>
             </button>
         </nav>
 
@@ -1162,15 +1313,26 @@
                 <span class="badge dominante">⬆ Dominante (5, 7)</span>
             </div>
 
-            <!-- 1. ESTUDO LIVRE -->
+            <!-- 1. ESTUDO E ORDENAÇÃO (EMBARALHADO) -->
             <div class="game-screen active" id="game-estudo">
-                <div style="margin-bottom: 12px;">
+                <div class="study-toolbar">
                     <select id="key-select" class="filter-select" onchange="renderStudyMode()"></select>
+                    <button type="button" class="game-btn ghost" style="padding:8px 13px; font-size:12.5px;" onclick="renderStudyMode()">🔀 Embaralhar</button>
+                    <button type="button" class="game-btn ghost" id="study-reveal-btn" style="padding:8px 13px; font-size:12.5px;" onclick="toggleStudyReveal()">👁️ Gabarito</button>
                 </div>
-                <div class="cmd-title">Toque e monte:</div>
+
+                <div class="cmd-title" id="study-prompt">Toque nos acordes na ordem (Grau 1 ➔ 7):</div>
+
+                <!-- Slots dos Graus 1 a 7 para preencher -->
+                <div id="study-target-slots" class="study-target-slots"></div>
+
+                <!-- Cards Embaralhados -->
                 <div id="study-grid" class="chords-grid"></div>
 
+                <div id="study-feedback" class="result-banner" style="margin-top:0; margin-bottom:10px;"></div>
+
                 <div class="sequencer-box">
+                    <div style="font-size:11.5px; color:var(--text-secondary); font-weight:700; margin-bottom:8px;">Progressão tocada:</div>
                     <div id="sequence-slots" class="sequence-slots"></div>
                     <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                         <button type="button" class="game-btn" onclick="playSequence()">▶ Tocar</button>
@@ -1337,18 +1499,28 @@
                 <div id="traffic-feedback" class="result-banner"></div>
             </div>
 
-            <!-- 12. CHUVA DE ACORDES -->
+            <!-- 12. CHUVA DE ACORDES (PROTAGONISTA + FOCO) -->
             <div class="game-screen" id="game-chuva">
-                <div class="hud-pill">
-                    Tom: <span id="rain-key">C</span> &nbsp;•&nbsp; 🏆 <span id="rain-score">0</span> &nbsp;•&nbsp; ❤️ <span id="rain-lives">3</span>
-                    <button type="button" id="rain-start-btn" class="game-btn" style="padding:4px 12px; font-size:12px;" onclick="startRainGame()">▶ Iniciar</button>
+                <div class="rain-top-bar">
+                    <div class="rain-stats">
+                        <span>Tom: <strong id="rain-key">C</strong></span>
+                        <span>🏆 <strong id="rain-score">0</strong></span>
+                        <span>❤️ <strong id="rain-lives">3</strong></span>
+                    </div>
+                    <div class="rain-controls">
+                        <button type="button" class="game-btn ghost" id="rain-speed-btn" style="padding:5px 10px; font-size:11.5px; min-height:34px;" onclick="cycleRainSpeed()" title="Alterar velocidade">🐢 Lento</button>
+                        <button type="button" class="game-btn ghost" id="rain-focus-btn" style="padding:5px 10px; font-size:11.5px; min-height:34px;" onclick="toggleRainFocus()">⛶ Foco</button>
+                        <button type="button" id="rain-start-btn" class="game-btn" style="padding:5px 12px; font-size:12px; min-height:34px;" onclick="startRainGame()">▶ Iniciar</button>
+                    </div>
                 </div>
-                <div class="cmd-title">Aperte o grau (1–7):</div>
+
                 <div class="rain-arena" id="rain-arena">
+                    <div class="rain-arena-watermark" id="rain-watermark">C</div>
                     <div class="danger-line"></div>
                 </div>
+
+                <div id="rain-feedback" class="result-banner" style="margin-top:0; margin-bottom:8px;"></div>
                 <div class="degree-buttons" id="rain-buttons"></div>
-                <div id="rain-feedback" class="result-banner"></div>
             </div>
 
         </section>
@@ -1460,7 +1632,7 @@
     // ============================================================
     const GOAL_OPTIONS = [10, 20, 30, 50];
     let dailyGoalTarget = 20;
-    let keyProgress = {}; // { "C": { level: 'critical'|'reinforce'|'mastered'|'star', streak: 0 } }
+    let keyProgress = {};
 
     function loadKeyProgress() {
         const raw = safeStorageGet('harmoniaProgressV1');
@@ -1712,7 +1884,7 @@
         const summary = document.getElementById('tonesSummaryText');
         if (count === 12) summary.textContent = 'Todos (12)';
         else if (count === 7 && !enabledKeyNames.has('Bb')) summary.textContent = 'Sem Bemóis (7)';
-        else summary.textContent = `${count} tons ativos`;
+        else summary.textContent = `${count} tons`;
     }
 
     function onActiveKeysChanged() {
@@ -1728,6 +1900,7 @@
         if (activeTab === 'game-cadencias') nextCadenceRound();
         if (activeTab === 'game-quadradinho') nextQuadradinhoRound();
         if (activeTab === 'game-semaforo') nextTrafficRound();
+        if (activeTab === 'game-chuva') prepareRainGame();
     }
 
     // ============================================================
@@ -1788,6 +1961,7 @@
     document.querySelectorAll('.menu-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             stopRainGame();
+            document.getElementById('appShell').classList.remove('rain-focus-mode');
             document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
             this.classList.add('active');
             const g = this.dataset.game;
@@ -1797,6 +1971,7 @@
             document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
             document.getElementById('game-' + g).classList.add('active');
 
+            if (g === 'estudo') renderStudyMode();
             if (g === 'montagem') initDragGame();
             if (g === 'circulo') renderCircle();
             if (g === 'validos') nextValidosRound();
@@ -1817,19 +1992,17 @@
             const activeTab = document.querySelector('.game-screen.active').id;
             if (activeTab === 'game-chuva') {
                 handleRainGuess(idx);
-            } else if (activeTab === 'game-estudo') {
-                const keyName = document.getElementById('key-select').value;
-                const keyObj = KEYS_DATA.find(k => k.name === keyName) || getActiveKeys()[0];
-                playChordSound(keyObj.roots[idx], CHORD_TYPES[idx]);
-                addToSequence(keyObj.chords[idx], keyObj.roots[idx], CHORD_TYPES[idx], FUNCTIONS[idx]);
             }
         }
     });
 
     // ============================================================
-    // 1. MODO 1: ESTUDO LIVRE
+    // 1. MODO 1: ESTUDO E ORDENAÇÃO (ACORDES EMBARALHADOS)
     // ============================================================
     let userSequence = [];
+    let studyNextDeg = 0;
+    let studyRevealAll = false;
+    let studyHadError = false;
 
     function populateStudySelect() {
         const select = document.getElementById('key-select');
@@ -1846,23 +2019,109 @@
         renderStudyMode();
     }
 
+    function toggleStudyReveal() {
+        studyRevealAll = !studyRevealAll;
+        const btn = document.getElementById('study-reveal-btn');
+        btn.textContent = studyRevealAll ? '🙈 Ocultar' : '👁️ Gabarito';
+        renderStudySlots();
+        document.querySelectorAll('#study-grid .chord-card').forEach(card => {
+            const idx = parseInt(card.dataset.degIdx);
+            const func = FUNCTIONS[idx];
+            if (studyRevealAll || idx < studyNextDeg) {
+                card.classList.add('revealed', func);
+                card.querySelector('.degree').textContent = DEGREE_LABELS[idx];
+                card.querySelector('.func-label').textContent = FUNCTION_LABELS[idx];
+            } else {
+                card.classList.remove('revealed', 'tonica', 'subdominante', 'dominante');
+                card.querySelector('.degree').textContent = 'Grau ?';
+                card.querySelector('.func-label').textContent = 'Toque p/ ouvir';
+            }
+        });
+    }
+
+    function renderStudySlots() {
+        const keyName = document.getElementById('key-select').value;
+        const keyObj = KEYS_DATA.find(k => k.name === keyName) || getActiveKeys()[0];
+        const slotsContainer = document.getElementById('study-target-slots');
+        slotsContainer.innerHTML = '';
+
+        for (let i = 0; i < 7; i++) {
+            const slot = document.createElement('div');
+            const isSolved = i < studyNextDeg || studyRevealAll;
+            const isNext = (i === studyNextDeg && !studyRevealAll);
+            slot.className = 'study-slot' + (isSolved ? ' solved' : '') + (isNext ? ' next-target' : '');
+            if (isSolved) {
+                slot.style.borderColor = `var(--${FUNCTIONS[i]})`;
+                slot.innerHTML = `
+                    <span class="degree">${DEGREE_LABELS[i]}</span>
+                    <strong style="font-size:17px; color:#fff;">${keyObj.chords[i]}</strong>
+                    <span class="func-label">${FUNCTION_LABELS[i]}</span>
+                `;
+            } else {
+                slot.innerHTML = `
+                    <span class="degree">${DEGREE_LABELS[i]}</span>
+                    <strong style="font-size:17px; color:${isNext ? 'var(--accent)' : 'var(--text-muted)'};">?</strong>
+                    <span class="func-label" style="opacity:0.6;">${FUNCTION_LABELS[i]}</span>
+                `;
+            }
+            slotsContainer.appendChild(slot);
+        }
+    }
+
     function renderStudyMode() {
         const keyName = document.getElementById('key-select').value;
         const keyObj = KEYS_DATA.find(k => k.name === keyName) || getActiveKeys()[0];
         const grid = document.getElementById('study-grid');
         grid.innerHTML = '';
 
-        keyObj.chords.forEach((chord, i) => {
+        studyNextDeg = 0;
+        studyHadError = false;
+        document.getElementById('study-feedback').textContent = '';
+        document.getElementById('study-prompt').textContent = `Ordene ${keyObj.label} (toque do Grau 1 ao 7):`;
+
+        renderStudySlots();
+
+        // Embaralha os 7 graus
+        const shuffledIndices = [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5);
+
+        shuffledIndices.forEach(i => {
+            const chord = keyObj.chords[i];
             const card = document.createElement('div');
-            card.className = `chord-card ${FUNCTIONS[i]}`;
+            card.className = 'chord-card' + (studyRevealAll ? ` revealed ${FUNCTIONS[i]}` : '');
+            card.dataset.degIdx = i;
             card.innerHTML = `
-                <span class="degree">${DEGREE_LABELS[i]}</span>
+                <span class="degree">${studyRevealAll ? DEGREE_LABELS[i] : 'Grau ?'}</span>
                 <span class="chord-name">${chord}</span>
-                <span class="func-label">${FUNCTION_LABELS[i]}</span>
+                <span class="func-label">${studyRevealAll ? FUNCTION_LABELS[i] : 'Toque p/ ouvir'}</span>
             `;
             card.onclick = () => {
                 playChordSound(keyObj.roots[i], CHORD_TYPES[i]);
                 addToSequence(chord, keyObj.roots[i], CHORD_TYPES[i], FUNCTIONS[i]);
+
+                if (studyRevealAll || studyNextDeg >= 7) return;
+
+                const feedback = document.getElementById('study-feedback');
+                if (i === studyNextDeg) {
+                    card.classList.add('used', 'revealed', FUNCTIONS[i]);
+                    card.querySelector('.degree').textContent = DEGREE_LABELS[i];
+                    card.querySelector('.func-label').textContent = FUNCTION_LABELS[i];
+                    studyNextDeg++;
+                    renderStudySlots();
+
+                    if (studyNextDeg === 7) {
+                        recordKeyResult(keyObj, studyHadError);
+                        feedback.style.color = '#4ade80';
+                        feedback.textContent = `🎉 Campo de ${keyObj.label} ordenado!`;
+                    } else {
+                        feedback.style.color = '#4ade80';
+                        feedback.textContent = `✅ ${chord} = ${DEGREE_LABELS[i]}! Próximo: ${DEGREE_LABELS[studyNextDeg]}`;
+                    }
+                } else {
+                    studyHadError = true;
+                    playTone(150, 0.2, 'sawtooth');
+                    feedback.style.color = '#f87171';
+                    feedback.textContent = `❌ ${chord} não é o ${DEGREE_LABELS[studyNextDeg]}`;
+                }
             };
             grid.appendChild(card);
         });
@@ -1957,7 +2216,7 @@
             slotEl.style.borderColor = `var(--${FUNCTIONS[targetDegIdx]})`;
             slotEl.innerHTML = `
                 <span class="degree">${DEGREE_LABELS[targetDegIdx]}</span>
-                <strong style="font-size:20px; color:#fff;">${currentDragKey.chords[chordIdx]}</strong>
+                <strong style="font-size:19px; color:#fff;">${currentDragKey.chords[chordIdx]}</strong>
             `;
             const itemEl = document.getElementById(`drag-item-${chordIdx}`);
             if (itemEl) itemEl.remove();
@@ -2410,7 +2669,7 @@
         degIndices.forEach(dIdx => {
             const card = document.createElement('div');
             card.className = 'trans-card';
-            card.innerHTML = `<div class="degree">${DEGREE_LABELS[dIdx]}</div><strong style="font-size:18px;">${fromKey.chords[dIdx]}</strong>`;
+            card.innerHTML = `<div class="degree">${DEGREE_LABELS[dIdx]}</div><strong style="font-size:17px;">${fromKey.chords[dIdx]}</strong>`;
             srcSlots.appendChild(card);
         });
 
@@ -2420,7 +2679,7 @@
             const card = document.createElement('div');
             card.className = 'trans-card target-slot';
             card.id = `trans-target-${pos}`;
-            card.innerHTML = `<div class="degree">${DEGREE_LABELS[dIdx]}</div><strong style="font-size:18px; color: var(--text-muted);">?</strong>`;
+            card.innerHTML = `<div class="degree">${DEGREE_LABELS[dIdx]}</div><strong style="font-size:17px; color: var(--text-muted);">?</strong>`;
             tgtSlots.appendChild(card);
         });
 
@@ -2446,7 +2705,7 @@
         if (chosenDegIdx === expectedDegIdx) {
             const slot = document.getElementById(`trans-target-${currentStep}`);
             slot.classList.add('filled');
-            slot.innerHTML = `<div class="degree">${DEGREE_LABELS[expectedDegIdx]}</div><strong style="font-size:18px; color:#6ee7b7;">${toKey.chords[expectedDegIdx]}</strong>`;
+            slot.innerHTML = `<div class="degree">${DEGREE_LABELS[expectedDegIdx]}</div><strong style="font-size:17px; color:#6ee7b7;">${toKey.chords[expectedDegIdx]}</strong>`;
             playChordSound(toKey.roots[expectedDegIdx], CHORD_TYPES[expectedDegIdx], 0.4);
             transData.currentStep++;
 
@@ -2514,7 +2773,7 @@
             btn.type = 'button';
             btn.className = 'game-btn';
             btn.style.fontSize = '18px';
-            btn.style.padding = '12px 22px';
+            btn.style.padding = '12px 18px';
             btn.textContent = chord;
             btn.onclick = () => checkCadenceAnswer(chord);
             choicesEl.appendChild(btn);
@@ -2577,7 +2836,7 @@
 
         currentQuadData = { keyObj, quadSequence, missingPos, targetItem };
 
-        document.getElementById('quad-key-title').textContent = `Quadradinho (1 - 6⁷ - 2 - 5⁷) em ${keyObj.label}:`;
+        document.getElementById('quad-key-title').textContent = `Quadradinho em ${keyObj.label}:`;
         document.getElementById('quad-feedback').textContent = '';
 
         const slotsEl = document.getElementById('quad-slots');
@@ -2610,7 +2869,7 @@
             btn.type = 'button';
             btn.className = 'game-btn';
             btn.style.fontSize = '18px';
-            btn.style.padding = '12px 22px';
+            btn.style.padding = '12px 18px';
             btn.textContent = chord;
             btn.onclick = () => checkQuadradinhoAnswer(chord);
             choicesEl.appendChild(btn);
@@ -2680,7 +2939,7 @@
             const slot = document.createElement('div');
             slot.className = `traffic-slot ${item.colorClass}`;
             slot.id = `traffic-slot-${pos}`;
-            slot.innerHTML = `<div class="degree">${item.label}</div><strong style="font-size:22px; color: var(--text-muted);">?</strong>`;
+            slot.innerHTML = `<div class="degree">${item.label}</div><strong style="font-size:20px; color: var(--text-muted);">?</strong>`;
             slotsEl.appendChild(slot);
         });
 
@@ -2690,8 +2949,8 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'game-btn';
-            btn.style.fontSize = '20px';
-            btn.style.padding = '13px 26px';
+            btn.style.fontSize = '19px';
+            btn.style.padding = '12px 24px';
             btn.textContent = item.chord;
             btn.onclick = () => handleTrafficClick(item, btn);
             poolEl.appendChild(btn);
@@ -2708,7 +2967,7 @@
             btnEl.disabled = true;
             const slot = document.getElementById(`traffic-slot-${currentStep}`);
             slot.classList.add('filled');
-            slot.innerHTML = `<div class="degree">${expected.label}</div><strong style="font-size:20px; color:#fff;">${expected.chord} (${expected.deg})</strong>`;
+            slot.innerHTML = `<div class="degree">${expected.label}</div><strong style="font-size:19px; color:#fff;">${expected.chord} (${expected.deg})</strong>`;
             playChordSound(expected.root, expected.type, 0.5);
             trafficData.currentStep++;
 
@@ -2735,18 +2994,43 @@
     }
 
     // ============================================================
-    // 12. MODO 12: CHUVA DE ACORDES
+    // 12. MODO 12: CHUVA DE ACORDES (MAIS LENTA + FOCO PRINCIPAL)
     // ============================================================
-    let rainInterval = null, rainScore = 0, rainLives = 3, rainKey = null, activeFalling = null;
+    let rainAnimId = null, rainScore = 0, rainLives = 3, rainKey = null, activeFalling = null;
+    let rainLastTs = 0;
+
+    const RAIN_SPEEDS = [
+        { label: "🐢 Lento",  pxPerSec: 36 },
+        { label: "🚶 Médio",  pxPerSec: 54 },
+        { label: "🏃 Rápido", pxPerSec: 78 }
+    ];
+    let rainSpeedIdx = 0;
+
+    function cycleRainSpeed() {
+        rainSpeedIdx = (rainSpeedIdx + 1) % RAIN_SPEEDS.length;
+        document.getElementById('rain-speed-btn').textContent = RAIN_SPEEDS[rainSpeedIdx].label;
+    }
+
+    function toggleRainFocus(forceState) {
+        const shell = document.getElementById('appShell');
+        const isFocus = typeof forceState === 'boolean' ? forceState : !shell.classList.contains('rain-focus-mode');
+        shell.classList.toggle('rain-focus-mode', isFocus);
+        document.getElementById('rain-focus-btn').textContent = isFocus ? '↙ Sair Foco' : '⛶ Foco';
+    }
 
     function prepareRainGame() {
+        rainKey = pickWeightedKey();
+        document.getElementById('rain-key').textContent = rainKey.name;
+        document.getElementById('rain-watermark').textContent = rainKey.label;
+        document.getElementById('rain-feedback').textContent = 'Toque em Iniciar para cair os acordes';
+
         const btnContainer = document.getElementById('rain-buttons');
         btnContainer.innerHTML = '';
         DEGREES.forEach((deg, idx) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'deg-btn';
-            btn.textContent = `Grau ${deg}`;
+            btn.innerHTML = `<span>${deg}</span><small>Grau ${deg}</small>`;
             btn.onclick = () => handleRainGuess(idx);
             btnContainer.appendChild(btn);
         });
@@ -2754,19 +3038,22 @@
 
     function startRainGame() {
         stopRainGame();
+        toggleRainFocus(true);
         rainScore = 0;
         rainLives = 3;
-        rainKey = pickWeightedKey();
-        document.getElementById('rain-key').textContent = rainKey.label;
+        if (!rainKey) rainKey = pickWeightedKey();
+        document.getElementById('rain-key').textContent = rainKey.name;
+        document.getElementById('rain-watermark').textContent = rainKey.label;
         document.getElementById('rain-score').textContent = rainScore;
         document.getElementById('rain-lives').textContent = rainLives;
         document.getElementById('rain-feedback').textContent = '';
+        document.getElementById('rain-start-btn').textContent = '🔄 Reiniciar';
         spawnFallingChord();
     }
 
     function stopRainGame() {
-        if (rainInterval) clearInterval(rainInterval);
-        rainInterval = null;
+        if (rainAnimId) cancelAnimationFrame(rainAnimId);
+        rainAnimId = null;
         const arena = document.getElementById('rain-arena');
         const existing = arena.querySelector('.falling-chord');
         if (existing) existing.remove();
@@ -2783,39 +3070,53 @@
         const el = document.createElement('div');
         el.className = 'falling-chord';
         el.textContent = rainKey.chords[degIdx];
-        el.style.top = '0px';
+        el.style.top = '8px';
         arena.appendChild(el);
 
-        activeFalling = { degIdx, y: 0, el };
+        activeFalling = { degIdx, y: 8, el };
+        rainLastTs = performance.now();
 
-        rainInterval = setInterval(() => {
+        function step(now) {
             if (!activeFalling) return;
-            activeFalling.y += 2.0;
+            const dt = Math.min((now - rainLastTs) / 1000, 0.05);
+            rainLastTs = now;
+
+            const arenaHeight = arena.clientHeight || 300;
+            const dangerY = arenaHeight - 62;
+
+            activeFalling.y += RAIN_SPEEDS[rainSpeedIdx].pxPerSec * dt;
             activeFalling.el.style.top = `${activeFalling.y}px`;
 
-            if (activeFalling.y >= 205) {
-                clearInterval(rainInterval);
+            if (activeFalling.y >= dangerY) {
+                activeFalling = null;
                 rainLives--;
                 recordKeyResult(rainKey, true);
                 document.getElementById('rain-lives').textContent = rainLives;
                 playTone(140, 0.25, "sawtooth");
                 document.getElementById('rain-feedback').style.color = "#f87171";
-                document.getElementById('rain-feedback').textContent = `${rainKey.chords[degIdx]} = ${DEGREE_LABELS[degIdx]}`;
+                document.getElementById('rain-feedback').textContent = `❌ ${rainKey.chords[degIdx]} = ${DEGREE_LABELS[degIdx]}`;
 
                 if (rainLives <= 0) {
                     stopRainGame();
-                    document.getElementById('rain-feedback').textContent = `Fim! Pontos: ${rainScore}`;
+                    toggleRainFocus(false);
+                    document.getElementById('rain-start-btn').textContent = '▶ Jogar de Novo';
+                    document.getElementById('rain-feedback').textContent = `Fim de jogo! Pontos: ${rainScore}`;
                 } else {
-                    setTimeout(spawnFallingChord, 650);
+                    setTimeout(spawnFallingChord, 850);
                 }
+                return;
             }
-        }, 30);
+            rainAnimId = requestAnimationFrame(step);
+        }
+
+        rainAnimId = requestAnimationFrame(step);
     }
 
     function handleRainGuess(guessedDegIdx) {
         if (!activeFalling || rainLives <= 0) return;
         if (guessedDegIdx === activeFalling.degIdx) {
-            clearInterval(rainInterval);
+            if (rainAnimId) cancelAnimationFrame(rainAnimId);
+            rainAnimId = null;
             rainScore += 10;
             recordKeyResult(rainKey, false);
             document.getElementById('rain-score').textContent = rainScore;
